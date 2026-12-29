@@ -97,11 +97,7 @@ def blast(tax_id=None):
 
 @tools_app.route('/get_expression_values/<int:tax_id>/<accessions>')
 def get_expression_values(tax_id, accessions):
-    accessions = accessions.split(",")
-    if len(accessions) > 1:
-        accessions = tuple([str(p) for p in accessions])
-    else:
-        accessions = "('"+accessions[0]+"')"
+    accessions = [a.strip() for a in accessions.split(",") if a.strip()]
     log.debug("%s accessions: %s", len(accessions), accessions)
 
     info = Expression.experiments(tax_id)
