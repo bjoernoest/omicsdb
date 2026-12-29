@@ -1,0 +1,91 @@
+{% extends "new_base.html" %}
+{% block title %} Tools {% endblock %}
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Tools</li>
+  </ol>
+
+
+  <div class="row">
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("blast.blast_main")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/blast.png')}}" alt="BLAST" style="height:343px"></a>
+        <div class="card-body">
+          <h5 class="card-title">BLAST</h5>
+              <p class="card-text">Find genes based on sequences similarity to your query.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("tools_app.bulk_plot")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/compare_expression.svg')}}" alt="Compare expression"  style="height:343px"></a>
+        <div class="card-body">
+          <h5 class="card-title">Compare expression</h5>
+          <p class="card-text">Compare the expression profiles of a set of genes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("tools_app.bulk_heatmap")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/heatmap.png')}}" alt="Heatmap"></a>
+        <div class="card-body">
+          <h5 class="card-title">Heatmap</h5>
+          <p class="card-text">Get the network from a set of genes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("tools_app.view_expressioninfo")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/blast.png')}}" alt="Sample vs. Sample" style="height:343px"></a>
+        <div class="card-body">
+          <h5 class="card-title">Sample vs. Sample</h5>
+          <p class="card-text">Get the network from a set of genes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("tools_app.bulk_network")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/network.png')}}" alt="Card image cap"></a>
+        <div class="card-body">
+          <h5 class="card-title">Network</h5>
+          <p class="card-text">Get the network from a set of genes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("tools_app.go_enrichment")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/go.png')}}" alt="Card image cap"></a>
+        <div class="card-body">
+          <h5 class="card-title">GO enrichment</h5>
+          <p class="card-text">Get the network from a set of genes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+      <div class="card">
+        <a href="{{ url_for("data_app.bulk_export")}}" class="stretched-link">
+        <img class="card-img-top" src="{{ url_for('static', filename = 'img/tools/blast.png')}}" alt="Card image cap"></a>
+        <div class="card-body">
+          <h5 class="card-title">Export data</h5>
+          <p class="card-text">Export information based on ists of genes.</p>
+        </div>
+      </div>
+    </div>
+
+
+</div>
+
+{% endblock %}

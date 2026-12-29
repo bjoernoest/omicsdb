@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Sample vs Sample{% endblock %}
+{% block content %}
+<div class="container">
+
+  	   <ol class="breadcrumb">
+  	     <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+  	     <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+  	     <li class="breadcrumb-item active" aria-current="page">Sample vs. Sample</li>
+  	   </ol>
+
+<div class = 'row'>
+
+  <h1>Please be patient, data might take a while to load</h1>
+
+
+  <div class='col-md-6 dcjs' id="test1"></div>
+  <div class='col-md-6 dcjs' id="test2"></div>
+
+</div>
+<div class = 'row'>
+  <div class = "col-md-12 table" id="table"></div>
+</div>
+
+  <script type="text/javascript" src="{{ url_for('static', filename = 'js/d3.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('static', filename = 'js/crossfilter.js') }}"></script>
+  <script type="text/javascript" src="{{ url_for('static', filename = 'js/dc.js') }}"></script>
+  <script type="text/javascript">
+  var table = new dc.DataTable('#table');
+  var values = []
+  var samples = {{ samples|safe }}
+  {% if group==None  %}
+    console.log("group")
+    url = '/tools/get_expressiondata/{{ tax_id|safe }}/'+samples.join(",");
+  {% else %}
+
+    url = '/tools/get_expressiondata/{{group}}/{{ tax_id|safe }}/'+samples.join(",");
+    console.log(url)
+{% endif %}
+
+var tax_id = {{ tax_id|safe }}
+
+  d3.csv(url).then(function(rowData) {
+    rowData.forEach(function(d) {
+
+        d.feature1 = +d.feature1;
+        d.feature2 = +d.feature2;
+        d.feature3 = +d.feature3;
+        d.class = +d.class;
+        values.push(d.feature1, d.feature2, d.feature3)
+    })
+
+    maxi = Math.max(...values)
+    mini = Math.min(...values)
+
+    console.log(mini,maxi)
+
+    // Calculate x and y binning with each bin being PIXEL_BIN_SIZE wide
+    const nXBins = 300; const nYBins = 300;
+    const binWidth = 20 / nXBins;
+
+    var ndx = crossfilter(rowData),
+        dim1 = ndx.dimension(function (d) {
+            return [Math.floor(d.feature1 / binWidth) * binWidth,
+                Math.floor(d.feature2 / binWidth) * binWidth, d.class];
+        }),
+        dim2 = ndx.dimension(function (d) {
+            return [Math.floor(d.feature2 / binWidth) * binWidth,
+                Math.floor(d.feature3 / binWidth) * binWidth, d.class];
+        }),
+        //group1 = dim1.group(),
+        //group2 = dim2.group();
+    // var ndx = crossfilter(rowData),
+    //     dim1 = ndx.dimension(function (d) {
+    //         return [d.feature1, d.feature2, d.class];
+    //     }),
+    //     dim2 = ndx.dimension(function (d) {
+    //         return [d.feature2, d.feature3, d.class];
+    //     }),
+         group1 = dim1.group(),
+         group2 = dim2.group();
+
+    ///https://www.tutorialspoint.com/dcjs/dcjs_scatter_plot.htm
+    var plotColorMap = {0: '#ff7f0e', 1: '#2ca02c'};
+    var chart1 = new dc.ScatterPlot("#test1").width(400)
+        .height(400)
+        .margins({
+            left: 60,
+            top: 20,
+            right: 10,
+            bottom: 50
+        })
+        .useCanvas(true)
+        //.x(d3.scaleBand())
+
+        .x(d3.scaleLinear().domain([0, maxi]))
+        .y(d3.scaleLinear().domain([0, maxi]))
+        //.x(d3.scaleLinear().domain([-8, 8]))
+        //.y(d3.scaleLinear().domain([-8, 8]))
+        .yAxisLabel(samples[1])
+        .xAxisLabel(samples[0])
+        .keyAccessor(function (d) { return d.key[0]; })
+        .valueAccessor(function (d) { return d.key[1]; })
+        .clipPadding(10)
+        .dimension(dim1)
+        .excludedOpacity(0.5)
+        .excludedColor('#ddd')
+        .highlightedSize(4)
+        .group(group1)
+        .colorAccessor(function (d) { return d.key[2]; })
+        .colors(function(colorKey) { return plotColorMap[colorKey]; });
+
+    //chart1.legendables = function () {
+    //    return [{name: 'Class 0', chart: chart1, color: plotColorMap[0]},
+    //        {name: 'Class 1', chart: chart1, color: plotColorMap[1]}];
+    //}
+
+    //chart1.legend(dc.legend().x(200).y(10).itemHeight(13).gap(5).legendWidth(90).itemWidth(70));
+
+    var chart2 = new dc.ScatterPlot("#test2").width(400)
+        .height(400)
+        .margins({
+            left: 60,
+            top: 20,
+            right: 10,
+            bottom: 50
+        })
+
+        .useCanvas(true)
+        //.x(d3.scaleLinear())
+        //.y(d3.scaleLinear()).elasticY(true)
+        .x(d3.scaleLinear().domain([0, maxi]))
+        .y(d3.scaleLinear().domain([0, maxi]))
+        .yAxisLabel(samples[2])
+        .xAxisLabel(samples[1])
+        .clipPadding(10)
+        .dimension(dim2)
+        .excludedOpacity(0.5)
+        .excludedColor('#ddd')
+        .highlightedSize(3)
+        .group(group2)
+        .colorAccessor(function (d) { return d.key[2]; })
+        .colors(function(colorKey) { return plotColorMap[colorKey]; });
+
+    //chart2.legendables = function () {
+    //    return [{name: 'Class 0', chart: chart2, color: plotColorMap[0]},
+    //        {name: 'Class 1', chart: chart2, color: plotColorMap[1]}];
+    //}
+    //chart2.legend(dc.legend().x(200).y(10).itemHeight(13).gap(5).legendWidth(90).itemWidth(70));
+
+chart1.renderlet(function (chart1) {
+   // rotate x-axis labels
+   chart1.selectAll('g.x text')
+     .attr('transform', 'translate(-10,10) rotate(315)');
+ });
+
+
+ chart2.renderlet(function (chart2) {
+   // rotate x-axis labels
+   chart2.selectAll('g.x text')
+     .attr('transform', 'translate(-10,10) rotate(315)');
+ });
+
+    table
+        .dimension(dim2)
+        .sortBy(function(d) { return +d.feature3; })
+        .showSections(false)
+        .columns(['Name',
+                  {
+                      label: 'Gene id',
+                      format: function(d) {
+			      return '<a href="/species/'+tax_id+'/'+ d.accession +'">' + d.accession + '</a>';
+                      }
+                  },
+                  {
+                      label: samples[0],
+                      format: function(d) {
+                          return d.feature1;
+		      }
+                 },
+		 {
+                      label: samples[1],
+                      format: function(d) {
+                          return d.feature2;
+		      }
+		 },
+     	         {
+                      label: samples[2],
+                      format: function(d) {
+                          return d.feature3;
+                 }
+                  }]);
+
+    dc.renderAll();
+});
+
+  </script>
+</div>
+{% endblock %}

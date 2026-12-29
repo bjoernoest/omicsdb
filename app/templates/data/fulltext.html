@@ -1,0 +1,277 @@
+ {% extends "base.html" %}
+{% block content %}
+
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/searchpanes/1.0.1/css/searchPanes.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/select/1.3.1/css/select.dataTables.min.css">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/jquery.autocompleter.css') }}">
+
+<script src="{{ url_for('static', filename='js/typeahead.bundle.js') }}"></script>
+
+
+<div class='container'>
+  <style type="text/css">
+
+  .tt-menu {
+  	background-color: #FFFFFF;
+  	border: 1px solid rgba(0, 0, 0, 0.2);
+  	border-radius: 8px;
+  	box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+  	margin-top: 12px;
+  	padding: 8px 0;
+  	width: 422px;
+  }
+
+  .tt-suggestion {
+  	font-size: 22px;  /* Set suggestion dropdown font size */
+  	padding: 3px 20px;
+    background-color: #0097CF;
+    color: #0097CF;
+
+  }
+  .tt-suggestion:hover {
+  	cursor: pointer;
+  	background-color: #0097CF;
+  	color: #0097CF;
+  }
+  .tt-suggestion p {
+    background-color: #0097CF;
+  	color: #0097CF;
+  	margin: 0;
+  }
+  </style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.3/handlebars.js"></script>
+
+<script type="text/javascript" src="{{ url_for('static', filename='js/bootstrap3-typeahead.js') }}"></script>
+
+
+
+
+<input type="text" class="typeahead" data-provide="typeahead">
+
+
+  <label for="firstname">First Name</label>
+  <input type="text" name="firstname" id="firstname">
+
+  <script>
+
+    // instantiate the bloodhound suggestion engine
+    var numbers = new Bloodhound({
+      datumTokenizer: Bloodhound.tokenizers.whitespace,
+      queryTokenizer: Bloodhound.tokenizers.whitespace,
+      local:  ["(A)labama","Alaska","Arizona","Arkansas","Arkansas2","Barkansas"]
+    });
+
+    // initialize the bloodhound suggestion engine
+    numbers.initialize();
+
+    $(".typeahead").typeahead({
+      items: 4,
+      source: function(query, syncResults, asyncResults) {
+      //  $.get('/api/ontology/' + query, function(data) {
+      //    asyncResults(data);.ttAdapter()
+    });
+
+
+
+
+//        source: function(query, syncResults, asyncResults) {
+//          $.get('http://127.0.0.1:5000/api/ontology/' + query, function(data) {
+//            asyncResults(data);
+
+
+      //display: 'namespace',
+      //suggestion: Handlebars.compile('<div><strong>{{namespace}}</strong> – {{name}}</div>'),
+
+      //source: function(query, syncResults, asyncResults) {
+      //  $.get('/api/ontology/' + query, function(data) {
+      //    asyncResults(data);
+      //    console.log(data);
+      //  });
+</script>
+
+<div class="bs-example">
+<h2>Type your favorite car name</h2>
+    <input type="text" class="typeahead tt-query" autocomplete="off" spellcheck="false">
+</div>
+
+
+<script>
+
+$('#typeahead').typeahead({
+  highlight: true,
+
+},
+
+)
+</script>
+
+<!--
+  <label for="input">First Name</label>
+  <input type="text" name="input" id="input">
+  <div class="autocompleter" id="autocompleter-1">
+  	<ul class="autocompleter-list">
+  	</ul>
+  </div>
+
+    <script>
+
+    var data = [
+    { value: 1, label: 'one' },
+    { value: 2, label: 'two' },
+    { value: 3, label: 'three' }
+    ];
+
+    $(function() {
+    $('input').autocompleter({
+      minLength:1,
+       source: data,
+       template: ' {{ va }} test'
+      });
+
+    });
+    </script>
+-->
+  <div class="row">
+
+    <p>A function is triggered when the user is pressing a key in the input field.</p>
+    <textarea id="myTextarea" style="width:100%" rows = 12 onkeyup="myFunction()"></textarea>
+    <code class="js string">'Pfrtip'</code>
+    <div class='col-md-12'>
+     <table id="list_table" >
+       <thead>
+           <tr>
+             <th>transcriptName</th>
+             <th>Other names</th>
+             <th>Description</th>
+             <th>Chromosome</th>
+             <th>Tax ID</th>
+               <th>DB ID</th>
+           </tr>
+       </thead>
+       <tfoot>
+           <tr>
+             <th>transcriptName</th>
+             <th>Other names</th>
+             <th>Description</th>
+             <th>Chromosome</th>
+             <th>Tax ID</th>
+               <th>DB ID</th>
+           </tr>
+       </tfoot>
+   </table>
+ </div>
+</div>
+{% endblock %}
+
+<style>
+  div.dtsp-verticalContainer{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-content: flex-start;
+    align-items: flex-start;
+}
+
+div.dtsp-verticalContainer div.dtsp-verticalPanes,
+div.dtsp-verticalContainer div.dtsp-dataTable{
+    width: 50%;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: 0;
+}
+
+div.dtsp-verticalContainer div.dtsp-verticalPanes{
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 26%;
+}
+
+div.dtsp-title {
+    margin-right: 0px !important;
+    margin-top: 13px !important;
+}
+
+input.dtsp-search {
+    min-width: 0px !important;
+    padding-left: 0px !important;
+    margin: 0px !important;
+}
+
+div.dtsp-verticalContainer div.dtsp-verticalPanes div.dtsp-searchPanes{
+    flex-direction: column;
+    flex-basis: 0px;
+}
+
+div.dtsp-verticalContainer div.dtsp-verticalPanes div.dtsp-searchPanes div.dtsp-searchPane{
+    flex-basis: 0px;
+}
+
+div.dtsp-verticalContainer div.dtsp-dataTable{
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 70%;
+}
+</style>
+
+{% block extrajs %}
+
+
+    <script src="https://cdn.datatables.net/searchpanes/1.0.1/js/dataTables.searchPanes.min.js"></script>
+
+    <script src="https://cdn.datatables.net/select/1.3.1/js/dataTables.select.min.js"></script>
+
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/jquery.autocompleter.js') }}"></script>
+
+    <script>
+
+    var  table = $('#list_table').DataTable( {
+          searchPanes:{
+          layout: 'columns-1',
+          dataLength: 20
+          },
+          dom: '<"dtsp-verticalContainer"<"dtsp-verticalPanes"P><"dtsp-dataTable"frtip>>',
+          pageLength: 20,
+
+          "ajax": 'api/fulltext/cellulose',
+          "columns": [
+                { "data": [0],
+                "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
+                    $(nTd).html("<a href=/species/"+oData[4]+"/"+oData[0]+">"+oData[0]+"</a>");
+                    }
+                },
+
+                { "data": [1] },
+                { "data": [2] },
+                { "data": [3] },
+                { "data": [4] },
+                { "data": [5] },
+
+            ]
+        } );
+
+        function myFunction() {
+               query = document.getElementById("myTextarea").value
+             	  query = query.split(/[\s,]+/)
+
+                var array_cleaned = query.filter(function(x) {
+                  return x.length > 3;
+                });
+                if (array_cleaned.length>=1) {
+
+               table.ajax.url('api/fulltext/'+query).load();
+             }
+           }
+
+        $(document).ready(function() {
+           myFunction();
+         })
+
+    </script>
+{% endblock %}

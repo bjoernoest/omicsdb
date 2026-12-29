@@ -1,0 +1,11 @@
+.git
+.venv
+odb_env
+omics-venv
+__pycache__
+*.pyc
+test.txt
+*.sql
+dump.rdb
+*.db
+.env

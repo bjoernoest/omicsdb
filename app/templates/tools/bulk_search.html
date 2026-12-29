@@ -1,0 +1,188 @@
+{% extends "new_base.html" %}
+
+{% block title %}
+{{ description }}
+{% endblock %}
+
+
+{% block head_description %}
+{{ description }}
+{% endblock %}
+
+
+{% block content %}
+<link href="{{ url_for('static', filename='css/tagify.css') }}" rel="stylesheet" />
+
+<div class='container'>
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ title }} </li>
+  </ol>
+
+  <div class="row">
+    <div class="col-lg-12">
+    <h1>{{ title }} </h1>
+    </div>
+
+
+  <div class="col-lg-8">
+  <div class="card">
+    <div class="card-header">
+      Search
+    </div>
+    <div class="card-body">
+     <form action="{{ url_for( type )}}" method="get">
+
+          <label for="select_species">Select species</label>
+          <select class="form-control" id="tax_id" name="tax_id">
+          </select>
+
+        <div class="form-group">
+         <label for="genes">Enter identifiers</label>
+         <input id="genes" name="genes" value='', placeholder="Enter gene ids" style="height:100px">
+       </div>
+
+       <button onClick="autoFill(); return true;" type="button" class="btn btn-success">Load example</button>
+       {% if not export %}
+       <button type="submit" class="btn btn-primary">Submit</button>
+       {% endif %}
+     </form>
+
+    </div>
+  </div>
+  </div>
+
+  <div class="col-lg-4">
+  <div class="card">
+    <div class="card-header">
+      Help
+    </div>
+    <div class="card-body">
+      Select your species of interrest, and enter your gene identifiers, separeted by new line, or comma. Click submit.
+      For eveything related to expression data you have to enter the specific transcript. Forexample At4g29180.2 not At4g29180
+    </div>
+
+  </div>
+  {% if export %}
+  <div class="list-group">
+    <a id="peptide" name="peptide" href="#" class="list-group-item list-group-item-action" download><i class="fa fa-download"></i> Download protein sequences</a>
+    <a id="cds" name="cds" href="#" class="list-group-item list-group-item-action" download><i class="fa fa-download"></i> Download cds sequences</a>
+
+n
+    <a  id="dump_go" href="#" class="list-group-item list-group-item-action action" download><i class="fa fa-download"></i> Download GO enrichment</a>
+    <a id="gene2go" href="#" class="list-group-item list-group-item-action action" download><i class="fa fa-download"></i> Download Gene to GO list</a>
+    {% endif %}
+</div>
+
+  </div>
+</div>
+<script src='{{ url_for("static", filename="js/tagify.js")}}'></script>
+
+<script>
+  // The DOM element you wish to replace with Tagify
+  var input = document.querySelector('input[name=genes]');
+
+  // initialize Tagify on the above input node reference
+  var tagify = new Tagify(input)
+
+  function autoFill() {
+    tags = ["AT4G29180.1","AT1G09970.1,AT5G11650.2"]
+    document.getElementById('tax_id').value = "3702";
+    tagify.addTags(tags);
+    //document.getElementById('genes').value = '{"value":"AT4G29180"}';
+  }
+
+
+let dropdown = $('#tax_id');
+
+dropdown.empty();
+
+dropdown.append('<option selected="true" disabled>Select species</option>');
+dropdown.prop('selectedIndex', 0);
+
+// Populate dropdown with list of provinces
+$.getJSON('/api/species', function (data) {
+  $.each(data, function (key2, entry2) {
+    $.each(entry2, function (key, entry) {
+    $('#tax_id').append('<option value="' + entry.tax_id + '">' + entry.name + '</option>');
+    //dropdown.append($('<option></option>').attr('value', entry.tax_id).text(entry.name));
+    })
+})
+});
+</script>
+
+
+
+<script>
+$("#peptide").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/api/"+tax__id+"/seqout/peptide/"+comment.join(",")
+    //window.location =   url;
+    location.href = url;
+      // Show alert dialog if value is not blank
+      //alert(comment);
+  }  }
+})
+
+$("#cds").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/api/"+tax__id+"/seqout/cds/"+comment.join(",")
+    //window.location =   url;
+    location.href = url;
+      // Show alert dialog if value is not blank
+    //  alert(comment);
+  }  }
+})
+
+
+$("#dump_go").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/dump/go/"+tax_id+"/"+comment.join(",")
+    window.location =   url;
+      // Show alert dialog if value is not blank
+      //alert(comment);
+  }  }
+})
+
+
+$("#gene2go").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/dump/gene/"+comment.join(",")
+    window.location =   url;
+      // Show alert dialog if value is not blank
+  }  }
+})
+
+jQuery(document).ready(function($){
+  species = {{species|safe}}
+  console.log(species)
+
+  if (species.length>0) {
+  document.getElementById("tax_id").value = species;
+}
+});
+
+</script>
+{% endblock %}

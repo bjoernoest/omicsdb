@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+
+<div class='container'>
+
+Hi {{ user.email }} here is your lists <br>
+
+
+<script type="text/javascript">
+    var frm = $('#create_list');
+    frm.submit(function (ev) {
+        $.ajax({
+            type: frm.attr('method'),
+            url: frm.attr('action'),
+            data: frm.serialize(),
+            success: function (data) {
+                alert('ok');
+            }
+        });
+
+        ev.preventDefault();
+       });
+</script>
+
+<form action="{{ url_for('lists') }}" method="post" id="create_list">
+   <div class="form-group">
+     <label for="listname">List Name</label>
+     <input type="hidden" id="event" name="event" value="create">
+     <input type="hidden" id="user" name="user" value="{{ current_user.email }}">
+     <input type="input class="form-control" id="list_name" name="list_name" aria-describedby="list_name" placeholder="List name">
+     <small id="list_name" class="form-text text-muted">Enter the name of the list you want to create.</small>
+     <input type="submit" value="Submit">
+   </div>
+</form>
+
+
+{% for list in lists %}
+<a href="{{ url_for('lists', list_id = list['list_id']) }}"> {{ list['list_name'] }}</a> - {{ list["genes"] }} <br>
+{% endfor %}
+
+
+Your current user roles
+{{ current_user.roles }}
+
+
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+<script src="{{ url_for('static', filename='js/jquery-3.3.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jquery.dataTables.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/toastr.min.js') }}"></script>
+
+
+<div class="col-md-6 text-sm-left" id="orthologs">
+  </div>
+
+    <script type="text/javascript">
+      $.getJSON( "{{ url_for('api_app.gene_orthologs', tax_id=species, accession=name) }}", function( data ) {
+        var items = [];
+        console.log(data);
+        $.each( data['data'], function( key, val ) {
+          items.push('<a href="{{ url_for('data_app.ortholog', ortholog='')}}'+val['name']+'" class="btn btn-outline-success m-1">'+   val['name'] + '</a>');
+        });
+
+        $( "<div>", {
+          "class": "md-6",
+          html: items.join( "" )
+        }).appendTo( "#orthologs" );
+      });
+</script>

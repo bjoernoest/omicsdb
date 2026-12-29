@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="{{ url_for('static', filename='css/tagify.css') }}" rel="stylesheet" />
+<link href="{{ url_for('static', filename='css/dataTables.searchPane.min.css') }}" rel="stylesheet" />
+<style>
+  .customLook{
+    --tag-bg                  : #0052BF;
+    --tag-hover               : #CE0078;
+    --tag-text-color          : #FFF;
+    --tags-border-color       : silver;
+    --tag-text-color--edit    : #111;
+    --tag-remove-bg           : var(--tag-hover);
+    --tag-pad                 : .6em 1em;
+    --tag-inset-shadow-size   : 1.3em;
+    --tag-remove-btn-bg--hover: black;
+
+    display: inline-block;
+    min-width: 0;
+    border: none;
+  }
+
+  .customLook .tagify__tag{
+    margin-top: 0;
+  }
+
+  .customLook .tagify__tag > div{
+    border-radius: 25px;
+  }
+
+  /* Do not show the "remove tag" (x) button when only a single tag remains */
+  .customLook .tagify__tag:only-of-type .tagify__tag__removeBtn{
+    display: none;
+  }
+
+  .customLook .tagify__tag__removeBtn{
+    opacity: 0;
+    transform: translateX(-6px) scale(.5);
+    margin-left: -3ch;
+    transition: .12s;
+  }
+
+  .customLook .tagify__tag:hover .tagify__tag__removeBtn{
+    transform: none;
+    opacity: 1;
+    margin-left: -1ch;
+  }
+
+  .customLook .tagify__input{
+    display: none;
+  }
+</style>
+
+
+
+<div class="container">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ title }} </li>
+  </ol>
+
+
+  <div class="row">
+    <div class="col-lg-12">
+    <h1>{{ title }} </h1>
+    </div>
+    <div class="col-lg-12">
+      <form method="get" id="query">
+      <div class="form-group">
+        <label for="query">Your selected genes:</label>
+
+    <input id="query" name="query" value='', placeholder="Enter gene ids" style="height:100px" class="customLook">
+    <input type="submit" value="Submit">
+
+    <button type="submit" name="action" value="update">Expression plot</button>
+    <button type="submit" name="action" value="update">Heatmap</button>
+    <button type="submit" name="action" value="add_favorites">Add to favorites</button>
+    <button type="submit" name="action" value="delete">Ceate list</button>
+    <button id="add_favorites">Add to favorites</button>
+  </div>
+  </form>
+
+  </div>
+
+  <script>
+    var form = document.getElementById("query);
+
+    document.getElementById("add_favorites").addEventListener("click", function () {
+
+      form.submit();
+
+      $.ajax({
+                     type: 'POST',
+                     contentType: 'application/json',
+                    data: JSON.stringify( $(form).serializeArray() ),
+                     dataType: 'json',
+                     url: 'http://abc.pythonanywhere.com/xyz',
+                     success: function (e) {
+                        alert(e);
+                        console.log(e);
+                        window.location = "https://www.google.com"
+                     },
+                     error: function(error) {
+                     console.log(error);
+                 }
+                 }
+    });
+
+  </script>
+
+  <div class="col-md-12">
+  <form method="get">
+      <label for="select_species">Select species</label>
+      <select class="form-control" id="tax_id" name="tax_id">
+      </select>
+
+      <div class="form-group">
+  <textarea id="genes" name="genes" style="width:100%" rows="3" onkeyup="updateTable()"></textarea>
+
+        </form>
+
+  </div>
+  </div>
+
+  <div class="col-md-12"><br>
+
+    <form id="selected_list" action="" method="get">
+    <table id="result_table" class="display" style="width:100%">
+       <thead>
+          <tr>
+            <th>Transcript</th>
+            <th>Peptide</th>
+            <th>Name</th>
+            <th>Description</th>
+          </tr>
+       </thead>
+       <tfoot>
+          <tr>
+          <th>Transcript</th>
+          <th>Peptide</th>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+       </tfoot>
+    </table>
+    </form>
+    </div>
+  </div>
+</div>
+
+<script src='{{ url_for("static", filename="js/tagify.js")}}'></script>
+<!-- https://stackoverflow.com/questions/29186121/javascript-on-button-click-add-value-to-text-box -->
+<script>
+
+
+
+var table = $('#result_table').DataTable( {
+  searchPane: true,
+  saveState: false,
+  ajax: '',
+  columns: [
+  {data: "transcriptName" },
+  { data: "peptideName" },
+  { data: "name" },
+  { data: "description" }
+  ]
+} );
+
+
+$('#tax_id').change(function() {
+    document.getElementById("genes").disabled = false;
+});
+
+let dropdown = $('#tax_id');
+
+dropdown.empty();
+
+dropdown.append('<option disabled>Select species</option>'); // selected="true"
+
+// Populate dropdown with list of provinces
+$.getJSON('/api/species', function (data) {
+  $.each(data, function (key2, entry2) {
+    $.each(entry2, function (key, entry) {
+    $('#tax_id').append('<option value="' + entry.tax_id + '">' + entry.name + '</option>');
+    //dropdown.append($('<option></option>').attr('value', entry.tax_id).text(entry.name));
+    })
+})
+});
+
+  // The DOM element you wish to replace with Tagify
+  var input = document.querySelector('input[name=query]');
+  // initialize Tagify on the above input node reference
+  var tagify = new Tagify(input)
+
+  tagify.on('remove', function(e) {
+    alert(e.detail.data.value)
+  });
+  tagify.on('add', function(e) {
+    alert(e.detail.data.value)
+  });
+
+  var tax_id = $("#tax_id").val();
+  $('#result_table tbody').on('click', 'tr', function () {
+    var rowData = table.row( this ).data();
+    //$('#query').val($('#query').val()+","+rowData["transcriptName"])
+    tagify.addTags([{ value:rowData["transcriptName"], tax_id:tax_id }]);
+
+} );
+
+  $( document ).ready(function() {
+      //$('#genes').tagEditor();
+      document.getElementById("genes").disabled = true;
+      //$('#tax_id').val('3702').attr("selected", "selected");
+      updateTable();
+
+  });
+
+
+  function updateTable() {
+      //merged = getLocal()
+        var tax_id = $("#tax_id").val();
+
+        console.log(tax_id)
+
+        var genes = $("#genes").val();
+
+        var genes = genes.split(/[\s,;]+/).join("* OR ")
+
+        ///genes += "*"
+        console.log('api/fulltext/'+tax_id+'/'+genes)
+        console.log(genes)
+        if (genes.length>2){
+          table.ajax.url('/api/fulltext/'+tax_id+'/'+genes).load();
+          //table.searchPanes.rebuild();
+        }
+  };
+</script>
+{% endblock %}

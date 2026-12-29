@@ -1,0 +1,30 @@
+<!-- extend from base layout -->
+{% extends "new_base.html" %}
+
+{% block content %}
+<div class="container">
+
+
+<div class="row">
+
+<div style="margin: 35px 0">
+</div>
+</div>
+
+<div class="card" style="width: 100%;">
+  <div class="card-body">
+    <h1 class="card-title">Page Not Found</h1>
+    <p class="card-text">
+      <p>What you were looking for is just not there. We are very sorry. If believe its a mistake, please dont hesitate to contact us. Dont forget to send the URL you tried to access.
+      </p>
+
+        <a href="mailto:contact@omicsdb.org" class="is-btn is-btn-ghost2 is-upper is-btn-small edit">Contact Us</a> &nbsp;
+        <a href="{{ url_for('main_app.index') }}" class="is-btn is-btn-ghost1 is-upper is-btn-small edit">Frontpage</a>
+  </div>
+</div>
+</div>
+
+
+
+
+{% endblock %}

@@ -1,0 +1,41 @@
+<nav class="navbar navbar-expand-lg navbar-light ">
+<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#networkMenu" aria-controls="networkMenu" aria-expanded="false" aria-label="Toggle network menu">
+  <span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="networkMenu">
+  <ul class="navbar-nav">
+    {% if gene_info %}
+    <li class="nav-item active">
+      <a class="nav-link" href="{{ url_for('data_app.similar', tax_id=gene_info.species, query=gene_info.name) }}">Query for pattern</a>
+    </li>
+    {% endif %}
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="networkLayoutMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Layout
+      </a>
+      <div class="dropdown-menu" aria-labelledby="networkLayoutMenu">
+      <a class="dropdown-item" href="#cy" onclick="return omicsLayout('cose');">Force directed (cose)</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsLayout('concentric');">Concentric</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsLayout('breadthfirst');">Breadthfirst</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsLayout('circle');">Circle</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsLayout('grid');">Grid</a>
+      </div>
+    </li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="networkExportMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Export
+      </a>
+      <div class="dropdown-menu" aria-labelledby="networkExportMenu">
+      <a class="dropdown-item" href="#cy" onclick="return omicsExport('png');">Image (PNG)</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsExport('jpeg');">Image (JPEG)</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsExport('tsv');">Edge list (TSV)</a>
+      <a class="dropdown-item" href="#cy" onclick="return omicsExport('json');">Cytoscape (.cyjs)</a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-toggle="modal" href="#networkLegend">Legend</a>
+    </li>
+  </ul>
+</div>
+</nav>
+{% include 'modals/help/network_legend.html' %}

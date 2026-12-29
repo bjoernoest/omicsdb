@@ -1,0 +1,42 @@
+{% extends "new_base.html" %}
+{% block title %} Tools {% endblock %}
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/clustergrammer.css')}}">
+
+<div class="container">
+
+     <ol class="breadcrumb">
+       <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+       <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+       <li class="breadcrumb-item active" aria-current="page">Blast</li>
+     </ol>
+
+</div>
+
+
+
+
+
+<div id="container-id-1">
+  <h1 class="wait_message">Please wait ...</h1>
+</div>
+
+
+<script src="{{ url_for('static', filename='js/clustergrammer/d3.js')}}"></script>
+<script src="{{ url_for('static', filename='js/clustergrammer/jquery-1.11.2.min.js')}}"></script>
+
+  <!-- Clustergrammer JS -->
+  <script src="{{ url_for('static', filename='js/clustergrammer/clustergrammer.js')}}"></script>
+
+  <!-- optional modules -->
+  <script src="{{ url_for('static', filename='js/clustergrammer//Enrichrgram.js')}}"></script>
+  <script src="{{ url_for('static', filename='js/clustergrammer/hzome_functions.js')}}"></script>
+  <script src="{{ url_for('static', filename='js/clustergrammer/send_to_Enrichr.js')}}"></script>
+
+  <!-- make clustergram -->
+  <script src="{{ url_for('static', filename='js/clustergrammer/load_clustergram.js')}}"></script>
+
+
+  {% endblock %}

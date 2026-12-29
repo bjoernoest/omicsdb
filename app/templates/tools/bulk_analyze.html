@@ -1,0 +1,209 @@
+{% extends "new_base.html" %}
+{% block frontpage %}
+  <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/dc/2.1.1/dc.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crossfilter2/1.4.0-alpha.6/crossfilter.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dc/2.1.1/dc.js"></script>
+
+
+    <style>
+        .panel-dashboard {
+          background-color: #0a6ebd;
+    }
+    </style>
+
+
+    <div class="container">
+
+         <ol class="breadcrumb">
+           <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+           <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+           <li class="breadcrumb-item active" aria-current="page">Blast</li>
+         </ol>
+
+    <div class="row">
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span>Transcription factor</span></div>
+            <div class="panel-body">
+
+                <div id="sob"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span>Length</span></div>
+                <div class="panel-body">
+                    <div id="chart-hist-spend"></div>
+                </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span>Locations</span></div>
+            <div class="panel-body">
+                <div id="pu"></div>
+
+                <div id="location-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span>Domains</span></div>
+            <div class="panel-body">
+                <div id="pu"></div>
+
+                <div id="domain-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading"><span>Genes in set</span></div>
+            <div class="panel-body">
+                <div class="table" id="table"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+
+
+	<div id="topics-array-rows"></div>
+	<div id="medium-array-pie"></div>
+	<div id="states-pie"></div>
+	<div id="dates-bars"></div>
+
+  <script>
+
+
+d3.json('http://www.omicsdb.org/ql/{{species}}/{{ genelist|safe }}', function(spendData) {
+
+
+
+
+    var tfRingChart = dc.pieChart("#sob");
+    var lengthChart  = dc.barChart("#chart-hist-spend");
+
+    var domainChart = dc.rowChart("#domain-chart");
+    var locationChart = dc.pieChart("#location-chart");
+
+    var table = dc.dataTable('#table');
+
+
+    var ndx = crossfilter(spendData);
+
+        // tell crossfilter that this dimension isArray=true
+    var sourceDim  = ndx.dimension(function(d) {return d.Source;});
+    var lengthDim = ndx.dimension(function(d) {return d.Length});
+
+    var tfDim = ndx.dimension(function(d) {return d.TF;});
+    var domainDim = ndx.dimension(function(d){ return d.domain;}, true);
+
+    var locationDim = ndx.dimension(function(d){ return d.location;}, true);
+
+    var SourceGrp = sourceDim.group().reduceSum(function(d) {return +d.TF;});
+    all = ndx.groupAll().reduceSum(function(d) {return +d.Length;});
+
+    tfGroup = tfDim.group(),
+    lengthHist = lengthDim.group().reduceCount();
+
+
+    var domainGroup = domainDim.group();
+    var locationGroup = locationDim.group();
+
+
+
+
+    var minLenght = lengthDim.bottom(1)[0]["Length"];
+    var maxLength = lengthDim.top(1)[0]["Length"];
+
+    function print_filter(filter) {
+        var f=eval(filter);
+        if (typeof(f.length) != "undefined") {}else{}
+        if (typeof(f.top) != "undefined") {f=f.top(Infinity);}else{}
+        if (typeof(f.dimension) != "undefined") {f=f.dimension(function(d) { return "";}).top(Infinity);}else{}
+        //console.log(filter+"("+f.length+") = "+JSON.stringify(f).replace("[","[\n\t").replace(/}\,/g,"},\n\t").replace("]","\n]"));
+        }
+
+    print_filter(all);
+
+      tfRingChart
+        .dimension(tfDim)
+        .group(tfGroup)
+        .innerRadius(50)
+        .controlsUseVisibility(true);
+
+      lengthChart
+        .dimension(lengthDim)
+        .group(lengthHist)
+        .x(d3.scale.linear().domain([minLenght,maxLength+100]))
+        .elasticY(true)
+        .yAxisLabel("Amount")
+        .xAxisLabel("Length")
+        .controlsUseVisibility(true);
+
+
+      domainChart
+          .width(300)
+          .height(250)
+          .dimension(domainDim)
+          .group(domainGroup)
+          .xAxis().ticks(4);
+
+      locationChart
+          .width(300)
+          .height(250)
+          .dimension(domainDim)
+          .group(locationGroup)
+
+        .innerRadius(50)
+        .controlsUseVisibility(true);
+
+
+
+      lengthChart.xAxis().tickFormat(function(d) {return d}); // convert back to base unit
+      lengthChart.yAxis().ticks(2);
+
+    table
+        .dimension(sourceDim)
+        .group(function(d) {
+            return d.value;
+        })
+
+        .sortBy(function(d) { return +d.Source; })
+        .showGroups(false)
+        .columns([{
+                      label: 'Gene',
+                      format: function(d) {
+                          return d.Source;
+                      }
+                  },
+                  {
+                      label: 'Function',
+                      format: function(d) {
+                          return d.function;
+                      }
+                  },
+                  'Select',
+                  {
+                      label: '',
+                      format: function(d) {
+                          return '<input type="checkbox" name="test" value="'+d.Source+'">';
+                      }
+                  }]);
+
+
+
+		dc.renderAll();
+
+});
+  </script>
+
+
+
+{% endblock %}

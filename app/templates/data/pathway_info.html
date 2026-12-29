@@ -1,0 +1,60 @@
+{% extends 'new_base.html' %}
+
+{% block title %} {{ domain }}{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/dc.css') }}">
+<div class="container">
+
+  <div class="container">
+
+      <div class="card card-body card-default mb-2 ">
+          <h5 class="card-title">Information for: {{ pathway_info.Pathway_name }}</h5>
+          {% set pathway_genes = [] %}
+          {% for reactions in pathway_members %}{% for gene in reactions["genes"] %}{% if gene not in pathway_genes %}{% set _ = pathway_genes.append(gene) %}{% endif %}{% endfor %}{% endfor %}
+          {% if pathway_genes %}
+          <p><a class="btn btn-outline-primary btn-sm" href="{{ url_for('tools_app.bulk_network', genes=pathway_genes[:500]|join(',')) }}">Show the network of these genes</a></p>
+          {% endif %}
+
+
+
+          <table class="table" style="width:100%">
+          <thead>
+            <tr>
+                <th scope="col">Reaction ID</th>
+                <th scope="col">Genes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for reactions in pathway_members %}
+            <tr>
+
+            <td>
+            {{ reactions["reaction"]["Reaction_id"] }}
+            </td><td>
+            {% for gene in reactions["genes"] %}
+              {{ gene }}
+            {% endfor %}
+          </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot>
+          <tr>
+            <th scope="col">Reaction ID</th>
+            <th scope="col">Genes</th>
+          </tr>
+          </tfoot>
+          </table>
+
+  </div>
+
+</div>
+</div>
+
+
+
+
+
+{% endblock %}

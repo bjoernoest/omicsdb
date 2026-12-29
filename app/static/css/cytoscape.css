@@ -1,0 +1,19 @@
+body { 
+  font: 14px helvetica neue, helvetica, arial, sans-serif;
+}
+
+#cy {
+  height: 50%;
+  width: 100%;
+  left: 0;
+  top: 0;
+}
+
+#info {
+  color: #c88;
+  font-size: 0.5em;
+  position: absolute;
+  z-index: -1;
+  left: 1em;
+  top: 1em;
+}

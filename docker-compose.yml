@@ -1,0 +1,66 @@
+# OmicsDB: nginx (HTTPS on 443) -> gunicorn/Flask -> Neo4j.  See DEPLOY.md.
+services:
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./acme:/var/www/acme:ro
+    depends_on:
+      - web
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      DATABASE_URL: sqlite:////appdata/app.db
+      BLAST_DB_DIR: /data/blast
+      SPECIES_ROOT: /var/www/s3/species
+      TRUST_PROXY: "1"
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+    volumes:
+      - appdata:/appdata
+      - ${SPECIES_DIR:-./data/species}:/var/www/s3/species:ro
+      - ${BLAST_DIR:-./data/blast}:/data/blast:ro
+    expose:
+      - "5000"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  neo4j:
+    image: neo4j:5.26.14-community
+    restart: unless-stopped
+    # Run as the owner of the data directory so the bind mount stays writable.
+    user: "${NEO4J_UID:-1000}:${NEO4J_GID:-1000}"
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP:-2G}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-2G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-4G}
+    volumes:
+      # The migrated store (databases/, transactions/, dbms/). Not in git.
+      - ${NEO4J_DATA_DIR:-./neo4j/data}:/data
+      - neo4j_logs:/logs
+    ports:
+      # Admin access from the host only; never exposed to the internet.
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  appdata:
+  neo4j_logs:

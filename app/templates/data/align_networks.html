@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Aligning networks{% endblock %}
+
+{% block content %}
+
+{% include 'data/network_scripts.html' %}
+
+ <style>
+      #cy {
+        width: 100%;
+        height: 800px;
+        position: relative;
+        left: 0;
+        top: 0;
+        z-index: 999;
+      }
+    </style>
+
+    <div>
+<div class='container-fluid'>
+      <div class="card mb-3" style="width: 100%;">
+        <div class="card-body">
+      {% include 'data/network_menu.html' %}
+
+    <div id="cy"></div>
+  </div>
+
+</div>
+</div>
+{% endblock %}
+
+    {% block extrajs %}
+    <script>
+      $('#cy').LoadingOverlay("show");
+      window.addEventListener('DOMContentLoaded', function() {
+        window.omicsNetworkName = "network_alignment";
+        $.getJSON("/api/align/{{ result|urlencode }}")
+          .done(function(network) {
+            omicsNetwork({container: '#cy', elements: network, layout: 'cose',
+                          emptyMessage: 'No interactions found for these genes.'});
+          })
+          .fail(function() {
+            $('#cy').LoadingOverlay("hide");
+            $('#cy').css('height', 'auto').html('<div class="alert alert-warning m-3">The alignment could not be loaded.</div>');
+          });
+      });
+    </script>
+    {% endblock %}

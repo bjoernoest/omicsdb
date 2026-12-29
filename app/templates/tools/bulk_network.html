@@ -1,0 +1,61 @@
+{% extends "new_base.html" %}
+{% block title %}Bulk network{% endblock %}
+{% block content %}
+{% include 'data/network_scripts.html' %}
+<style>
+	#cy {
+		width: 100%;
+		height: 800px;
+		position: relative;
+		z-index: 100;
+	}
+</style>
+<div class="container">
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+		<li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+		<li class="breadcrumb-item active" aria-current="page">Bulk network</li>
+	</ol>
+	<div class="row">
+		<div class="col-lg-12">
+			{% include 'data/network_menu.html' %}
+			<div id="cy"></div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-lg-12">
+			<div class="card">
+				<div class="card-header bg-info" id="coexpression_list">Genes in the network</div>
+				<div class="card-body">
+					<table id="myTable" class="display">
+						<thead>
+							<tr><th>Name</th><th>Function</th><th>Ortholog</th><th>Interactions</th><th>Query</th></tr>
+						</thead>
+						<tbody>
+						{% for gene in genes %}
+							<tr>
+								<td><a href="{{ url_for('data_app.gene', tax_id=gene['species'], accession=gene['name']) }}">{{ gene["name"] }}</a></td>
+								<td>{{ gene["function"] }}</td>
+								<td>{% if gene['orthologs'] in [None, '', 'NONE', 'NO_GROUP'] %}{{ gene['orthologs'] or '' }}
+								{% else %}<a href="{{ url_for('data_app.ortholog', ortholog=gene['orthologs']) }}">{{ gene['orthologs'] }}</a>
+								{% endif %}</td>
+								<td>{{ gene["degree"] }}</td>
+								<td>{{ "yes" if gene["query"] else "" }}</td>
+							</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script>
+	window.addEventListener('DOMContentLoaded', function() {
+		window.omicsNetworkName = "bulk_network";
+		omicsNetwork({container: '#cy', elements: {{ network|safe }}, layout: 'cose',
+		              emptyMessage: 'None of the submitted genes has known interactions.'});
+		$('#myTable').DataTable({order: [[4, 'desc'], [3, 'desc']]});
+	});
+</script>
+{% endblock %}

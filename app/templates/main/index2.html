@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}Geneinfo {% endblock %}
+
+
+{% block head_description %} Integration of biological networks and omicsdata across species. {% endblock %}
+
+{% block content %}
+
+<style>
+  #exTab1 .nav-pills > li > a {
+  border-radius: 5px 5px 0px 0px;
+}
+
+canvas{ display: block; vertical-align: bottom; } /* ---- particles.js container ---- */
+
+
+body{margin-top:20px;}
+
+
+.jumbotron.jumbotron-main {
+    height: 100%;
+	width: 100%;
+	font-family: 'Roboto', sans-serif;
+	color: #fff;
+	padding-top: 0;
+	padding-bottom: 0;
+	position: relative;
+	margin:0;
+  background-color: #008cba;
+}
+
+</style>
+
+
+<div class="jumbotron jumbotron-fluid alert-primary text-white">
+  <div class="container">
+    <div class="row">
+
+    <div class="col-lg-1">
+      <img src={{url_for('static', filename='images/logo.png') }} height='100px'>
+    </div>
+    <div class="col-lg-8">
+
+    <h1 class="display-4">OmicsDB.org</h1>
+    <p class="display-5" style="color:#FFF">
+    Accelerating in-silico gene discovery in plants, animals and microbes.</p>
+  </div>
+  </div>
+</div>
+</div>
+
+
+<!--
+
+      <div class="container">
+          <div id="parent" class="form-group">
+              <label for="myAutocomplete">Bootstrap 4 Autocomplete</label>
+              <input type="text" id="myAutocomplete" onkeyup="myFunction()" class="form-control"></input>
+          </div>
+          <div id="output"></div>
+      </div>
+-->
+
+  <!-- Dependencies https://github.com/Honatas/bootstrap-4-autocomplete/blob/master/example/example.html -->
+  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" crossorigin="anonymous"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap-4-autocomplete/dist/bootstrap-4-autocomplete.min.js" crossorigin="anonymous"></script>
+
+      <script>
+http://127.0.0.1:5000/api/fulltext/3702/pep
+          var src = {
+              "Bootstrap 4 Autocomplete example": 1,
+              "Best example in the world": 2,
+              "Bootstrap 4 Autocomplete is very nice": 3,
+              "It contains neatly arranged example items": 4,
+              "With many autocomplete values": 5,
+              "And it uses default Bootstrap 4 components": 6,
+              "You can use this example to test": 7,
+          }
+
+          function onSelectItem(item, element) {
+              $('#output').html(
+                  'Element <b>' + $(element).attr('id') + '</b> was selected<br/>' +
+                  '<b>Value:</b> ' + item.value + ' - <b>Label:</b> ' + item.label
+              );
+          }
+          function myFunction() {
+            console.log("test")
+          }
+
+          $('#myAutocomplete').autocomplete({
+              source: src,
+              onSelectItem: onSelectItem,
+              highlightClass: 'text-danger'
+          });
+      </script>
+
+
+
+<div class = "container">
+
+  <div class = "row">
+    <div class = "col-lg-12 mb-5">
+      <div class="card">
+        <div class="card-body">
+          <form action="{{ url_for('data_app.query') }}" method="GET">
+
+                  <div class="input-group">
+                    <input type="text" class="form-control" name="search" placeholder="Enter a gene accession, name or a keyword and select a species in the dropdown..</p>" aria-label="Enter search term">
+
+                    <select name="species" class="custom-select" id="inputGroupSelect04" aria-label="Example select with button addon">
+                      {%  for tax in species %}
+                      <option value={{ tax["species"]["taxonomy_id"] }}>{{ tax["species"]["name"] }}</option>
+                       {% endfor %}
+                    </select>
+
+                    <div class="input-group-append">
+                  <input type="submit" class="btn btn-success" value="Search">
+                    </div>
+                  </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class = "row">
+  <div class = "col-lg-10 offset-lg-1">
+
+    <section id="what-we-do">
+        <!-- <h2 class="section-title mb-2 h1">What we do</h2>
+        <p class="text-center text-muted h5">Assist with data management and anslysis of omics data.</p> -->
+        <div class="row mt-5">
+          <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+            <div class="card">
+                <div class="card-body text-center">
+<i class="fas fa-filter"></i>
+<i class="fas fa-flask"></i>
+<i class="fas fa-project-diagram"></i>
+<i class="fas fa-database"></i>
+<i class="fas fa-search-location"></i>
+                    <i class="far fa-chart-bar fa-6x"></i>
+                    <h4 class="card-title">Sunlimetech</h4>
+                    <p class="card-text">This is basic card with image on top, title, description and button.</p>
+                    <a href="https://www.fiverr.com/share/qb8D02" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i></a>
+                </div>
+            </div>
+
+
+            <div class="card">
+              <div class="card-block block-1">
+                <h3 class="card-title">Summarization</h3>
+                <p class="card-text">Condensed information of genes and gene families</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+            <div class="card">
+              <div class="card-block block-2">
+                <h3 class="card-title">Plotting of data</h3>
+                <p class="card-text">Plot and visualize your data in the browser.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+            <div class="card">
+              <div class="card-block block-3">
+                <h3 class="card-title">Ideas</h3>
+                <p class="card-text">Generate new ideas.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+            <div class="card">
+              <div class="card-block block-6">
+                <h3 class="card-title">Explore genomes</h3>
+                <p class="card-text">From many species.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+    </section>
+
+  </div>
+  </div>
+
+
+  <div class = "row" >
+    <div class = "col-lg-6 col-md-6 col-sm-12 mb-5">
+      <div class="card">
+        <div class="card-body">
+            <a class="twitter-timeline" data-height="500" data-dnt="true" href="https://twitter.com/OmicsDB?ref_src=twsrc%5Etfw">Tweets by OmicsDB</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+        </div>
+      </div>
+    </div>
+    <div class = "col-lg-6 col-md-6 col-sm-12 mb-5">
+      <div class="card">
+        <div class="card-header bg-warning">
+          Please cite:
+        </div>
+        <div class="card-body">
+            <em>OmicsDB::Pathogens - A database for exploring functional networks of plant pathogens<em></em>BO Hansen, S Olsson - BioRxiv <em></em>
+            <a href="https://doi.org/10.1101/2020.03.18.979971">https://doi.org/10.1101/2020.03.18.979971</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+{% endblock %}
+
+
+{% block extrahead %}
+<link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
+<style>
+  section{
+  	padding: 60px 0;
+  }
+  section .section-title{
+  	text-align:center;
+  	color:#008cba;
+  	margin-bottom:50px;
+  	text-transform:uppercase;
+  }
+  #what-we-do{
+  	background:#ffffff;
+  }
+  #what-we-do .card{
+  	padding: 1rem!important;
+  	border: none;
+  	margin-bottom:1rem;
+  }
+  #what-we-do .card .card-block{
+  	padding-right: 8a
+    0px;
+    position: relative;
+  }
+  #what-we-do .card .card-block a{
+  	font-weight:700;
+  	text-decoration:none;
+  }
+  #what-we-do .card .card-block a i{
+  	display:none;
+
+  }
+  #what-we-do .card:hover .card-block a i{
+  	display:inline-block;
+  	font-weight:700;
+
+  }
+  #what-we-do .card .card-block:before{
+  	font-family: "FontAwesome";
+      position: absolute;
+      font-size: 50px;
+      color: #008cba;
+      right: -20px;
+  }
+  #what-we-do .card .block-1:before{
+      content: "\f0b0";
+  }
+  #what-we-do .card .block-2:before{
+      content: "\f080";
+  }
+  #what-we-do .card .block-3:before{
+      content: "\f0eb";
+  }
+  #what-we-do .card .block-4:before{
+      content: "\f542";
+  }
+  #what-we-do .card .block-5:before{
+      content: "\f471";
+  }
+  #what-we-do .card .block-6:before{
+      content: "\f002";
+  }
+
+</style>
+{% endblock %}

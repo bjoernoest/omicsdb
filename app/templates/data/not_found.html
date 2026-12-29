@@ -1,0 +1,46 @@
+{% extends "new_base.html" %}
+{% block title %} Searching  for {{ query }} {% endblock %}
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+
+
+<div class="container">
+<div class="card" style="width: 100%;">
+  <div class="card-body">
+    <h2 class="card-title">Page Not Found</h2>
+    <p class="card-text">
+      <h5>We are very sorry, we did not find the gene. Did you mean:</h5>
+
+        <table id="genes">
+          <thead>
+          <tr>
+              <th>Gene</th>
+              <th>Description</th>
+          </tr>
+          </thead>
+        <tbody>
+              {% for gene in result %}
+                <tr><td><a href="{{ url_for('data_app.gene', tax_id=tax_id, accession=gene['gene']['name']) }}">{{ gene["gene"]["name"] }}</a></td><td>{{ gene["gene"]["function"] }} </td></tr>
+              {% endfor %}
+        </tbody>
+           </table>
+          <h5> Otherwise try our pages for </h5><b><a href="http://plants.omicsdb.org/">Plants</a></b>,
+                   <b><a href="http://pathogens.omicsdb.org/">Pathogens</a></b>,
+                   <b><a href="http://mammals.omicsdb.org/">Mammals</a></b>or go our
+                  <b><a href="{{ url_for('main_app.index') }}">front page and try again</a></b>
+
+     </div>
+   </div>
+  </div>
+</div>
+
+<script>
+ $(document).ready(function() {
+
+   $('#genes').DataTable();
+} );
+
+</script>
+
+{% endblock %}

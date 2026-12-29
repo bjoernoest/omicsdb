@@ -1,0 +1,154 @@
+{% extends "new_base.html" %}
+{% block title %}Gene lists{% endblock %}
+
+{% block content %}
+{% block sidebar %} {% endblock %}
+<!-- JS Files -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/bootstrap-tokenfield.js"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<div class="container">
+
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Blast</li>
+  </ol>
+    <div class="row">
+      <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          Search
+        </div>
+        <div class="card-body">
+
+      <form action="" method="get">
+
+           <label for="select_species">Select species</label>
+           <select class="form-control" id="tax_id" name="tax_id">
+           </select>
+
+         <div class="form-group">
+          <label for="genes">Enter identifiers</label>
+          <textarea class="form-control" id="genes" name="genes" rows="6"></textarea>
+        </div>
+      </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          Download
+        </div>
+        <div class="card-body">
+          Please select a species and enter your list of genes in the left side, and then select here what data you would like to download.
+        </div>
+      </div>
+
+        <div class="list-group">
+          <a id="peptide" name="peptide" href="#" class="list-group-item list-group-item-action" download><i class="fa fa-download"></i> Download protein sequences</a>
+          <a id="cds" name="cds" href="#" class="list-group-item list-group-item-action" download><i class="fa fa-download"></i> Download cds sequences</a>
+
+
+          <a  id="dump_go" href="#" class="list-group-item list-group-item-action action" download><i class="fa fa-download"></i> Download GO enrichment</a>
+          <a id="gene2go" href="#" class="list-group-item list-group-item-action action" download><i class="fa fa-download"></i> Download Gene to GO list</a>
+
+      </div>
+  </div>
+</div>
+</div>
+
+<script>
+$("#peptide").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/api/"+tax__id+"/seqout/peptide/"+comment.join(",")
+    //window.location =   url;
+    location.href = url;
+      // Show alert dialog if value is not blank
+      //alert(comment);
+  }  }
+})
+
+$("#cds").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/api/"+tax__id+"/seqout/cds/"+comment.join(",")
+    //window.location =   url;
+    location.href = url;
+      // Show alert dialog if value is not blank
+    //  alert(comment);
+  }  }
+})
+
+
+$("#dump_go").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/dump/go/"+tax_id+"/"+comment.join(",")
+    window.location =   url;
+      // Show alert dialog if value is not blank
+      //alert(comment);
+  }  }
+})
+
+
+$("#gene2go").on('click',function(){
+  var tax_id = $("#tax_id").val();
+  var comment = $.trim($("#genes").val());
+  comment = comment.split(/,\s ;/);
+
+  if(comment != "") {
+    if(tax_id != "") {
+    //url = Flask.url_for('data_app.seqout', {data: 'peptide', genelist:comment });
+    url = "/dump/gene/"+comment.join(",")
+    window.location =   url;
+      // Show alert dialog if value is not blank
+  }  }
+})
+
+</script>
+<script>
+let dropdown = $('#tax_id');
+
+dropdown.empty();
+dropdown.append('<option selected="true" disabled>Select species</option>');
+dropdown.prop('selectedIndex', 0);
+
+// Populate dropdown with list of provinces
+$.getJSON('/api/species', function (data) {
+  $.each(data, function (key2, entry2) {
+    $.each(entry2, function (key, entry) {
+    $('#tax_id').append('<option value="' + entry.tax_id + '">' + entry.name + '</option>');
+    //dropdown.append($('<option></option>').attr('value', entry.tax_id).text(entry.name));
+    })
+})
+});
+
+</script>
+<script>
+jQuery(document).ready(function($){
+  species = {{species|safe}}
+  console.log(species)
+
+  if (species.length>0) {
+  document.getElementById("tax_id").value = species;
+}
+});
+</script>
+
+{% endblock %}

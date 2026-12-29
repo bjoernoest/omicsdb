@@ -1,0 +1,45 @@
+{% extends 'new_base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <h3>Login</h3>
+</div>
+
+<form action="{{ url_for('accounts_app.login') }}" method="post" class="form-horizontal">
+  {{ form.hidden_tag() }}
+  {% import 'form_macro.html' as form_macro %}
+  {{ form_macro.form_field(form.username, with_label=True) }}
+  {{ form_macro.form_field(form.password, with_label=True) }}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-icon btn-primary">Send</button>
+    <a href="{{ url_for('accounts_app.recover_password') }}" class="btn btn-link">Forgout Password?</a>
+  </div>
+</form>
+
+
+<div class="row">
+  <div class="card centered-card" style="width: 30rem; margin: 0 auto;">
+    <div class="card-body">
+  <form>
+    <div class="form-group">
+    <label for="exampleInputEmail1">Email address</label>
+    <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter email">
+    <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+    </div>
+    <div class="form-group">
+    <label for="exampleInputPassword1">Password</label>
+    <input type="password" class="form-control" id="exampleInputPassword1" placeholder="Password">
+    </div>
+    <div class="form-group form-check">
+    <input type="checkbox" class="form-check-input" id="exampleCheck1">
+    <label class="form-check-label" for="exampleCheck1">Check me out</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit</button>
+  </form>
+</div>
+</div>
+</div>
+{% endblock %}

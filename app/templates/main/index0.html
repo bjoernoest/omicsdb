@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+
+{% block title %}Geneinfo {% endblock %}
+
+
+{% block head_description %} Integration of biological networks and omicsdata across species. {% endblock %}
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.2.0/css/all.css" integrity="sha384-hWVjflwFxL6sNzntih27bfxkr27PmbbK/iSvJ+a4+0owXq79v+lsFkW54bOGbiDQ" crossorigin="anonymous">
+
+{% block extrajs %}
+    <script>
+    // Instantiate the Bloodhound suggestion engine
+var movies = new Bloodhound({
+    datumTokenizer: function (datum) {
+        return Bloodhound.tokenizers.whitespace(datum.value);
+    },
+    queryTokenizer: Bloodhound.tokenizers.whitespace,
+    remote: {
+        url: '{{ url_for("api_app.search") }}/%QUERY/',
+        filter: function (genes) {
+            console.log(genes);
+            // Map the remote source JSON array to a JavaScript object array
+            return $.map(genes, function (gene) {
+                return {
+                    value: gene.name,
+                    release_date: gene.function
+                };
+            });
+        }
+    },
+    limit: 5
+});
+
+// Initialize the Bloodhound suggestion engine
+movies.initialize();
+
+// Instantiate the Typeahead UI
+$('#scrollable-dropdown-menu .typeahead').typeahead(null, {
+    displayKey: 'value',
+    source: movies.ttAdapter(),
+    templates: {
+        suggestion: function(item) { return "<p style='padding:6px'><b>" + item.value + "</b> - " + item.release_date + "</p>"; },
+        footer: function(query) { return "<b>Searched for '" + query.query + "'</b>" }
+    }
+});
+    </script>
+
+{% endblock %}
+
+{% block content %}
+
+          <style>
+
+		</style>
+
+
+<style>
+  #exTab1 .nav-pills > li > a {
+  border-radius: 5px 5px 0px 0px;
+}
+
+canvas{ display: block; vertical-align: bottom; } /* ---- particles.js container ---- */
+
+
+body{margin-top:20px;}
+
+
+.jumbotron.jumbotron-main {
+    height: 100%;
+	width: 100%;
+	font-family: 'Roboto', sans-serif;
+	color: #fff;
+	padding-top: 0;
+	padding-bottom: 0;
+	position: relative;
+	margin:0;
+}
+
+#particles-js {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	background-image: url("");
+	background-repeat: no-repeat;
+	background-size: cover;
+	background-position: 50% 50%;
+	background: #6819e8; /* Old browsers */
+	background: -moz-linear-gradient(left, #008cba 0%,     #008cba 68%,  #008cba 100%); /* FF3.6-15 */
+	background: -webkit-linear-gradient(left, #008cba 0%,  #008cba 68%,  #008cba 100%); /* Chrome10-25,Safari5.1-6 */
+	background: linear-gradient(to right, #008cba 0%,      #008cba 68%,  #008cba 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+	filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#6819e8', endColorstr='#6980f2',GradientType=1 ); /* IE6-9 */
+}
+
+</style>
+
+  <div class="jumbotron" style="margin:0px;paddig:0px" id="particles-js">
+
+
+
+  <div class="card text-center" style="width:45em">
+  <div class="card-body">
+    <h5 class="card-title">Search for gene or keyword</h5>
+    <p class="card-text">
+Enter a gene accession, name or a keyword and select a species in the dropdown..</p>
+
+<form action="{{ url_for('data_app.query') }}" method="GET">
+
+        <div class="input-group">
+          <input type="text" class="form-control" name="search" placeholder="Enter search term" aria-label="Enter search term">
+
+          <select name="species" class="custom-select" id="inputGroupSelect04" aria-label="Example select with button addon">
+            {%  for tax in species %}
+            <option value={{ tax["n"]["taxonomy_id"] }}>{{ tax["n"]["name"] }}</option>
+             {% endfor %}
+          </select>
+
+          <div class="input-group-append">
+        <input type="submit" class="btn btn-success" value="Search">
+          </div>
+                </div>
+
+        </form>
+
+  </div>
+  </div>
+  </div>
+
+
+<div class="container-fluid">
+
+          <div class="row">
+
+          <div class="col-md-6 offset-md-3 text-center">
+          			<h2 class="section-title mb-2 h1"> About and citations</h2>
+                <p class="text-center text-muted h5">
+    				OmicsDB is a portal integrating data across more than 100 microbes. Allowing easy knowledge transfer and comparison across these.
+    				If used in your research, please please cite:</p>
+          </div>
+          <div class="col-md-12">
+				        <blockquote>OmicsDB::Pathogens - A database for exploring functional networks of plant pathogens<em></em>BO Hansen, S Olsson - BioRxiv <em></em> <a href="https://doi.org/10.1101/2020.03.18.979971">https://doi.org/10.1101/2020.03.18.979971</a></blockquote>
+          </div>
+          <div class="col-md-12">
+
+				        <blockquote>FAIRsharing.org: OmicsDB.org; OmicsDB.org; <em></em>  In progress. <em></em> <a href="https://doi.org/10.25504/FAIRsharing.58lHsV">https://doi.org/10.25504/FAIRsharing.58lHsV</a>.</blockquote>
+              </div>
+          </div>
+
+          <div class = "container">
+            <hr class="col-xs-12">
+          </div>
+
+<style>
+  @import url('https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css');
+  section{
+  	padding: 60px 0;
+  }
+  section .section-title{
+  	text-align:center;
+  	color:#008cba;
+  	margin-bottom:50px;
+  	text-transform:uppercase;
+  }
+  #what-we-do{
+  	background:#ffffff;
+  }
+  #what-we-do .card{
+  	padding: 1rem!important;
+  	border: none;
+  	margin-bottom:1rem;
+  }
+  #what-we-do .card .card-block{
+  	padding-right: 8a
+    0px;
+    position: relative;
+  }
+  #what-we-do .card .card-block a{
+  	font-weight:700;
+  	text-decoration:none;
+  }
+  #what-we-do .card .card-block a i{
+  	display:none;
+
+  }
+  #what-we-do .card:hover .card-block a i{
+  	display:inline-block;
+  	font-weight:700;
+
+  }
+  #what-we-do .card .card-block:before{
+  	font-family: FontAwesome;
+      position: absolute;
+      font-size: 50px;
+      color: #008cba;
+      right: -20px;
+  }
+  #what-we-do .card .block-1:before{
+      content: "\f0b0";
+  }
+  #what-we-do .card .block-2:before{
+      content: "\f080";
+  }
+  #what-we-do .card .block-3:before{
+      content: "\f0eb";
+  }
+  #what-we-do .card .block-4:before{
+      content: "\f542";
+  }
+  #what-we-do .card .block-5:before{
+      content: "\f471";
+  }
+  #what-we-do .card .block-6:before{
+      content: "\f002";
+  }
+
+</style>
+          <!-- Services section -->
+          	<section id="what-we-do">
+          		<div class="container">
+          			<h2 class="section-title mb-2 h1">What we do</h2>
+          			<p class="text-center text-muted h5">Assist with data management and anslysis of omics data.</p>
+          			<div class="row mt-5">
+          				<div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+          					<div class="card">
+          						<div class="card-block block-1">
+          							<h3 class="card-title">Summarization</h3>
+          							<p class="card-text">Condensed information of genes and gene families</p>
+          						</div>
+          					</div>
+          				</div>
+          				<div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+          					<div class="card">
+          						<div class="card-block block-2">
+          							<h3 class="card-title">Plotting of data</h3>
+          							<p class="card-text">Plot and visualize your data in the browser.</p>
+          						</div>
+          					</div>
+                  </div>
+                </div>
+          			<div class="row">
+                  <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+          					<div class="card">
+          						<div class="card-block block-3">
+          							<h3 class="card-title">Ideas</h3>
+          							<p class="card-text">Generate new ideas.</p>
+          						</div>
+          					</div>
+          				</div>
+
+          				<div class="col-xs-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+          					<div class="card">
+          						<div class="card-block block-6">
+          							<h3 class="card-title">Explore genomes</h3>
+          							<p class="card-text">From many species.</p>
+          						</div>
+          					</div>
+          				</div>
+                </div>
+
+          			</div>
+          		</div>
+          	</section>
+
+          <div class = "container">
+            <hr class="col-xs-12">
+          </div>
+
+
+    		  <div class="col-md-6 offset-md-3 text-center">
+            <h2 class="section-title mb-2 h1"> OmicsDB::Plant pathogens </h2>
+            <p class="text-center text-muted h5">
+
+
+                offers a framework for comparing biological networks across species.
+                The database covers 3 major fungal plant pathogens ( Fusarium graminearum, Blumeria graminis and Ustilago maydis), and one bacterial (Xanthomoas oryzae), as well as the model species Neurospora crassa (also an endophyte), E.coli, S. cerevisiae and S. pombe as references."
+                <br>
+                OmicsDB::Plant pathogens enables users to access both functional information about each gene, protein sequence for the corresponding protein, and the ortholog family to which it belongs. It is possible to easily access all orthologs from a given family, and thus use information from other species.
+                <br>
+                It also contains curated gene expression data from RNA-seq and microarrays for all pathogens, enabling users to browse these online. And co-functional networks for all species derived from PPI and co-expression.
+                Last but not least the database enables the users to find similar network structures across species, based on their surrounding orthologs. By expanding the classic single species databases across species, it is possible to leverage the amount of information to a higher level.
+                </p">
+
+          </div>
+		</div>
+
+
+		</div>
+		</div>
+
+    <script src="http://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="http://threejs.org/examples/js/libs/stats.min.js"></script>
+
+    <script src="{{ url_for('static', filename = 'js/particle-json.js') }}">
+    </script>
+
+           {% endblock %}

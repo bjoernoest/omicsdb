@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Mar 31 17:16:56 2020
+
+@author: oesthans
+"""
+
+import rdflib
+from collections import defaultdict
+
+url = 'https://websvc.biocyc.org/META/pathway-biopax?object=PWY-5025'
+
+url = 'https://websvc.biocyc.org/META/pathway-biopax?type=3&object=PWY-5025'
+
+
+g = rdflib.Graph()
+
+rdf = rdflib.Namespace("http://www.w3.org/1999/02/22-rdf-syntax-ns#")
+
+# g.load('C:/Users/oesthans/Downloads/pathway-biopax(2)')
+
+g.parse(url, format='application/rdf+xml')
+
+
+# https://websvc.biocyc.org/META/pathway-biopax?object=PWY-5025
+
+
+dicto = defaultdict(dict)
+for s, p, o in g:
+    if "#" in s:
+        dicto[s.split("#")[1]][str(p.split("#")[1])] = o
+    else:
+        dicto[s][str(p.split("#")[1])] = o
+
+entry_types = []
+for i in dicto:
+    entry_type = dicto[i]["type"].split("#")[1]
+    entry_types.append(entry_type)
+    if entry_type == "BiochemicalReaction":
+        print(i)
+
+        right = (dicto[i]["right"].split("#")[1])
+        left = (dicto[i]["left"].split("#")[1])
+        rxn = str(dicto[i]["eCNumber"])
+        name = str(dicto[i]["standardName"])
+        print(left, "in", rxn)
+        print(rxn, "out", out)
+
+        print("\n")
+        #x = {i, left,}
+
+    if entry_type == "SmallMolecule":
+
+        name = str(dicto[i]["name"])
+        if "cellularLocation" in dicto[i]:
+            location = str(dicto[dicto[i]["cellularLocation"].split("#")[1]]["term"])
+        else:
+            location = ""
+        x = {"Compound": i, "name": name, "cellularLocation": location}
+        print(x)
+
+
+#         https://websvc.biocyc.org/[ORGID]/CF?cfs=[CHEMICAL-FORMULA] or
+# for i in dicto["BiochemicalReaction2086"]:
+#    print(i)
+#    print(dicto["BiochemicalReaction2086"][i])
+#
+#        print(dicto[i])
+#        print("\n")
+#
+
+#      print(i)
+#        print(str(dicto[i]["standardName"]))
+
+#        print(dicto[i])

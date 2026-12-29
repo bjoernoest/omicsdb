@@ -1,0 +1,104 @@
+
+{% extends 'base.html' %}
+
+{% block title %}About OmicsDB{% endblock %}
+{% block head_description %}Curated information free for academics{% endblock %}
+
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="card" style="width: 100%;">
+      <div class="card-body">
+        <h5 class="card-title">About OmicsDB</h5>
+        <p class="card-text">
+          <a data-toggle="modal" href="#createContainer" class="btn btn-outline-secondary m-1">+ Create Container</a>
+          <a data-toggle="modal" href="#createEntry" class="btn btn-outline-secondary m-1">+ Create Entry</a>
+          <table id="publications" class="display" style="width:100%">
+          <thead>
+              <tr>
+                  <th width="65%">Name</th>
+                  <th>Creator</th>
+                  <th>Date Created</th>
+              </tr>
+          </thead>
+          <tbody>
+            {% for container in containers %}
+            <tr>
+              <td><i class="fa fa-chart-area"></i> {{ container.name }}</td> <td>  {{ container.creator }}</td><td>  {{ container.created }}</td>
+            </tr>
+            {% endfor %}
+            {% for entry in entries %}
+            <tr>
+              <td><a href={{ url_for('userdata_app.entry', type='list', id='1') }}">{{ entry.type }}  {{ entry.name }}</td><td>  {{ entry.creator }}</td><td>  {{ entry.created }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+          <tfoot>
+              <tr>
+                <th>Name</th>
+                <th>Creator</th>
+                <th>Date Created</th>
+              </tr>
+          </tfoot>
+      </table>
+
+          <div class="modal fade" id="createContainer" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+          <div class="modal-dialog" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h4 class="modal-title" id="myModalLabel">Create Container</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+              </div>
+              <div class="modal-body">
+                <form>
+                      <div class="form-group mb-2">
+                          <input type="text" size="40" class="form-control" id="name" name="name" placeholder="Name of container">
+                      </div>
+                      <button type="submit" class="btn btn-primary mb-2">Create Container</button>
+                </form>
+
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- te -->
+        <div class="modal fade" id="createEntry" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title" id="myModalLabel">Create Container</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+
+            </div>
+            <div class="modal-body">
+              <form>
+                    <div class="form-group mb-2">
+                        <input type="text" size="40" class="form-control" id="name" name="name" placeholder="Name of container">
+                    </div>
+                    <button type="submit" class="btn mb-2">Create Container</button>
+              </form>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+
+
+
+{% endblock %}

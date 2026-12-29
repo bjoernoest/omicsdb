@@ -1,0 +1,32 @@
+{% extends "new_base.html" %}
+{% block content %}
+
+<h1>{{ title }} </h1>
+
+<div class='container'>
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Plot</li>
+  </ol>
+  <div class="row">
+  <div class="col-lg-12">
+  <div class="card">
+    <div class="card-header">
+      Plot
+    </div>
+    <div class="card-body">
+
+      {% if plot %}
+        <img src="data:image/svg+xml;base64,{{ plot }}" height="800px"; width="800px"\>
+    {% endif %}
+
+    </div>
+  </div>
+  </div>
+
+
+</div>
+
+
+{% endblock %}

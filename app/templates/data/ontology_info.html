@@ -1,0 +1,156 @@
+{% extends 'new_base.html' %}
+
+{% block title %}{{ term_info.name }} {{ term_info.function }}{% endblock %}
+
+{% block extrahead %}
+<link href="{{ url_for('static', filename='css/cytoscape.js-panzoom.css') }}" rel="stylesheet" type="text/css" />
+<link href="{{ url_for('static', filename='css/cytoscape.js-navigator.css') }}" rel="stylesheet" type="text/css" />
+
+<link href="{{ url_for('static', filename='css/cytoscape.css') }}" rel="stylesheet" />
+<style>
+			#cy {
+				width: 1000px;
+				height: 800px;
+				position: relative;
+				bottom: 0px;
+				right: 0px;
+				left: 0px;
+				top: 0px;
+				z-index: 999;
+			}
+
+			 .cytoscape-navigator {
+				 position: absolute;
+ 				right: 400px;
+ 				top: 550px;
+ 				z-index: 999;
+			 }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card mb-3" style="width: 100%; ">
+      <div class="card-body">
+        <h1 class="card-title"> {{ term_info.name }} - {{ term_info.function }}</h1>
+        <p class="card-text">
+ Find more information at EBI <a property="sameAs owl:sameAs" href="https://www.ebi.ac.uk/QuickGO/term/{{ term_info.name }}">here</a>
+
+
+        <div id="cy" class="d-none d-sm-block d-md-block"></div>
+      </div>
+    </div>
+
+    <div class="card mb-3" style="width: 100%; ">
+      <div class="card-body">
+        <h5 class="card-title"> Genes</h5>
+        <p class="card-text">
+        <table id="genes" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th>Accession</th>
+                <th>Description</th>
+                <th>Species</th>
+            </tr>
+        </thead>
+         <tbody>
+   	 	</tbody>
+        <tfoot>
+            <tr>
+                <th>Accession</th>
+                <th>Description</th>
+                <th>Species</th>
+            </tr>
+        </tfoot>
+    </table>
+
+      </div>
+    </div>
+
+</div>
+{% block extrajs %}
+
+<script src="{{ url_for('static', filename='js/cytoscape.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cytoscape-panzoom.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cytoscape-navigator.js') }}"></script>
+<script src="https://cdn.rawgit.com/cpettitt/dagre/v0.7.4/dist/dagre.min.js"></script>
+
+<script src="https://cdn.rawgit.com/cytoscape/cytoscape.js-dagre/1.5.0/cytoscape-dagre.js"></script>
+{% endblock %}
+
+<script>
+
+$(document).ready(function() {
+$('#genes').DataTable({
+		"ajax": "/api/ontology/get_genes/{{term|safe}}",
+		"columns": [{
+				"data": "name",
+				"fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+						$(nTd).html("<a href=/species/" + oData.tax_id + "/" +oData.name + ">" + oData.name + "</a>");
+				}
+			}, {
+						"data": "species",
+				}, {
+						"data": "function"
+				}
+		]
+});
+});
+</script>
+
+    <script>
+      window.addEventListener('DOMContentLoaded', function(){
+
+				$.getJSON("/api/ontology/get_ontology/{{term}}", function(network) {
+
+        var cy = window.cy = cytoscape({
+          container: document.getElementById('cy'),
+
+          boxSelectionEnabled: false,
+          autounselectify: true,
+
+          layout: {
+            name: 'dagre'
+          },
+
+					style: [
+											{
+												selector: 'node',
+												style: {
+													'content': 'data(label)',
+													'text-opacity': 0.5,
+													'text-valign': 'center',
+													'text-halign': 'right',
+													'background-color': '#11479e'
+												}
+											},
+
+											{
+												selector: 'edge',
+												style: {
+													'width': 4,
+													'target-arrow-shape': 'triangle',
+													'line-color': '#9dbaea',
+													'target-arrow-color': '#9dbaea',
+													'curve-style': 'bezier'
+												}
+											}
+										],
+
+					elements:network
+
+				});
+				cy.panzoom({
+						// options here...
+				});
+
+
+			});
+
+		});
+
+    </script>
+
+
+{% endblock %}
+>>>>>>> dd67cd6286dbb3e7f2b0ae4d7cc737fff3dfb69a

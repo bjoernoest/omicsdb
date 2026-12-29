@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Geneinfo {% endblock %}
+
+{% block breadcrumbs %}
+{% endblock %}
+
+{% block content %}
+
+<h2>New Post</h2>
+
+<form method=POST enctype=multipart/form-data action="{{ url_for('accounts_app.upload') }}">
+    <input type=file name=photo>
+    <p><input type=submit value=Post>
+
+</form>
+{% endblock %}

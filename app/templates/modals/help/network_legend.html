@@ -1,0 +1,36 @@
+{# Keep in sync with app/utils/generate_network.py #}
+<div class="modal fade" id="networkLegend" tabindex="-1" role="dialog" aria-labelledby="networkLegendLabel">
+<div class="modal-dialog" role="document">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h4 class="modal-title" id="networkLegendLabel">Legend</h4>
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="modal-body">
+      <h6>Gene networks</h6>
+      <span style="color:#B42F32">&#9679;</span> Query gene<br>
+      <span style="color:#EBA631">&#9733;</span> Transcription factor (star)<br>
+      <span style="color:#555555">&#9679;</span> Other genes<br>
+      Shape by enzyme class: EC 1 Oxidoreductases octagon, EC 2 Transferases rounded rectangle,
+      EC 3 Hydrolases triangle, EC 4 Lyases rectangle, EC 5 Isomerases pentagon, EC 6 Ligases heptagon;
+      other genes round.<br>
+      Node size: number of interactions of the gene (more than 20, 50, 100).
+      <hr>
+      <span style="color:#439A46">&#9644;</span> Coexpression (thicker = higher 1/MR score)<br>
+      <span style="color:#E08600">&#9644;</span> Physical interaction<br>
+      <span style="color:#CB171E">&#9644;</span> Genetic interaction<br>
+      <span style="color:#FF0000">&#9476;</span> Same ortholog group (network alignment)
+      <hr>
+      <h6>GO graph</h6>
+      <span style="color:#2E86C1">&#9679;</span> Term annotated to a submitted gene,
+      <span style="color:#CCCCCC">&#9679;</span> ancestor term,
+      yellow to orange: enriched (q &le; 0.05, darker = smaller q).
+      <hr>
+      Click a node or edge for details; right-click (hold) a node for more actions.
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+  </div>
+</div>
+</div>

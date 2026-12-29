@@ -1,0 +1,75 @@
+<!-- extend from base layout -->
+{% extends "base.html" %}
+
+{% block content %}
+
+<a href={{ url_for('data.species') }}{{ gene['species'] }}/{{ gene['name'] }} class="btn btn-info" role="button">Go back to gene profile</a>
+
+
+<div id="myDiv" style="width: 800px; height: 600px;"><!-- Plotly chart will be drawn inside this DIV --></div>
+{{ positions }}
+
+    <script>
+    var country = {{ data[2]|safe }};
+    var votingPop = {{ data[0]|safe }};
+    var regVoters = {{ data[1]|safe }};
+
+var trace1 = {
+  type: 'scatter',
+  x: votingPop,
+  y: regVoters,
+  mode: 'markers',
+  name: '',
+  text: country,
+  textfont : {
+    family:'Times New Roman'
+  },
+  textposition: 'bottom center',
+  marker: {
+    color: 'rgba(156, 165, 196, 0.95)',
+    line: {
+      color: 'rgba(156, 165, 196, 1.0)',
+      width: 1,
+    },
+    symbol: 'circle',
+    size: 4
+  }
+};
+
+
+var data = [trace1];
+
+var layout = {
+  title: 'Location vs coexpression',
+  xaxis: {
+    showgrid: false,
+    showline: true,
+    titlefont: {
+      font: {
+        color: 'rgb(204, 204, 204)'
+      }
+    },
+    tickfont: {
+      font: {
+        color: 'rgb(102, 102, 102)'
+      }
+    },
+    autotick: false,
+    dtick: 10,
+    ticks: 'outside',
+  },
+  legend: {
+    font: {
+      size: 10,
+    },
+    yanchor: 'middle',
+    xanchor: 'right'
+  },
+  hovermode: 'closest'
+};
+
+Plotly.newPlot('myDiv', data, layout);
+</script>
+
+
+ {% endblock %}

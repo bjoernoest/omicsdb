@@ -1,0 +1,64 @@
+{% extends 'new_base.html' %}
+{% block title %}List of species in OmicsDB{% endblock %}
+{% block head_description %}Find all the species currently covered here{% endblock %}
+
+{% block sidebar %} {% endblock %}
+{% block content %}
+
+<div class="container">
+  <h1>Overview of species</h1>
+
+        <p class="card-text">
+            Below is a list of all species currently available in this part of OmicsDB
+        </p>
+        <table id="species_list" class="table table-bordered" style="width:100%">
+        <thead>
+        <tr>
+            <th>Species</th>
+            <th>Taxonomy id</th>
+            <th>Kingdom</th>
+            <th>Transcripts</th>
+            <th>Network</th>
+
+        </tr>
+        </thead>
+        <tfoot>
+        <tr>
+          <th>Species</th>
+          <th>Taxonomy id</th>
+          <th>Kingdom</th>
+          <th>Transcripts</th>
+          <th>Network</th>
+
+        </tr>
+        </tfoot>
+        </table>
+    </div>
+  </div>
+</div>
+
+
+            <script>
+            $('#species_list').DataTable( {
+              "ajax": "/api/species",
+                        "columns": [
+
+                          { "data": "name" ,
+                            "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
+                                $(nTd).html("<a href=/species/" + oData.taxonomy_id+ ">" + oData.name+ "</a>");
+                            }
+                        },
+                            { "data": "taxonomy_id" },
+                            { "data": "kingdom" },
+                            { "data": "total_transcripts" },
+                            { "data": "network" }
+                            //<a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=">test </a>
+                        ]
+                    } );
+
+
+            </script>
+
+</div>
+
+{% endblock %}

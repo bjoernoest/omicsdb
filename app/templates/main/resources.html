@@ -1,0 +1,218 @@
+{% extends "new_base.html" %}
+{% block title %}Contact OmicsDB{% endblock %}
+{% block head_description %}Contact us regarding our services within bioinformatics and dataanalytics{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/image_hover.css') }}"/>
+
+{% endblock %}
+
+
+
+
+
+{% block content %}
+
+
+<section class="section-bg" id="parallax">
+            <!-- Start Header Content -->
+			<div class="parallax parallax_bar">
+			  <div class="centered">
+				<div class="overlay-content" style="padding: 12rem!important;">
+					  	<div class="blogspot-head text-center">
+							<h2>Resources</h2>
+							<p class="lead">To make it easier to find what you need we have collected our resources in three groups.</p>
+						</div>
+				</div>
+			  </div>
+            <!-- End Header Content -->
+        </section>
+
+		<!--========= End Parallax =========-->
+
+		<!--========= Start resourcees =========-->
+
+		<section class="blogspot">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-md-4">
+                        <div class="blog">
+                            <div class="card">
+                              <div class="card-image">
+                                  <img class="card-img-top" src="{{ url_for('static', filename='img/blog1.jpg') }}" alt="Plants">
+                                </div>
+                              <div class="card-body">
+                                <h5 class="card-title">Plants</h5>
+                                <a href="https://plants.omicsdb.org">Access <i class="fas fa-arrow-right"></i></a>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="blog">
+                            <div class="card">
+                              <div class="card-image">
+                                  <img class="card-img-top" src="{{ url_for('static', filename='img/species/800px-Powdery_mildew.JPG') }}" style="height:233px" alt="Pathogens">
+                                </div>
+                              <div class="card-body">
+                                <h5 class="card-title">Pathogens</h5>
+                                <a href="https://pathogens.omicsdb.org">Access <i class="fas fa-arrow-right"></i></a>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="blog">
+                            <div class="card">
+                              <div class="card-image">
+                                  <img class="card-img-top" src="{{ url_for('static', filename='img/species/mammals.png') }}" alt="Mammals">
+                                </div>
+                              <div class="card-body">
+                                <h5 class="card-title">Mammals</h5>
+                                <a href="https://mammals.omicsdb.org">Access <i class="fas fa-arrow-right"></i></a>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!--========= End resourcees =========-->
+
+
+        <!--========= Start Selected resources =========-->
+		<section>
+
+			<div class="container py-5">
+			  <!-- For Demo Purpose -->
+			  <header class="text-center">
+				<h1 class="display-4 font-weight-bold">Featured species</h1>
+				<p class="font-italic text-muted mb-0">Some of the species we cover</p>
+			  </header>
+
+
+			  <!-- DEMO 1 -->
+			  <div class="py-5">
+				<div class="row">
+				  <!-- DEMO 1 Item-->
+
+				  <div class="col-lg-6 mb-3 mb-lg-0">
+					<a href="https://plants.omicsdb.org/species/4081" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/tomatoes_pexels-justus-menke-5214147.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Solanum </span>Lycopersicum</h3>
+						<p class="hover-1-description font-weight-light mb-0">Tomato</p>
+					  </div>
+					</div>
+					</a>
+
+				  </div>
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/4558" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/sorghum_pexels-petr-ganaj-4121265.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Sorghum </span>bicolor</h3>
+						<p class="hover-1-description font-weight-light mb-0">Sorghum</p>
+					  </div>
+					</div>
+					</a>
+
+				  </div>
+			   </div>
+			   <div class="row py-5">
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/4072" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/chili_of-chili-pepper-1206592.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Capsicum </span>annum</h3>
+						<p class="hover-1-description font-weight-light mb-0">Chili</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+				  <!-- DEMO 1 Item-->
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/3483" class="custom-card">
+
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/cannabis_pexels-michael-fischer-606506.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Cannabis </span>sativa</h3>
+						<p class="hover-1-description font-weight-light mb-0">Cannabis</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+
+				</div>
+
+			   <div class="row py-5">
+
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/5518" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="https://res.cloudinary.com/mhmd/image/upload/v1570786257/hoverSet-4_fbtjks.jpg" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Fusarium </span>graminearum</h3>
+						<p class="hover-1-description font-weight-light mb-0">Fusarium, a plant pathogen</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+				  <!-- DEMO 1 Item-->
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/13443" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/coffee_pexels-daniel-reche-1556665.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Coffea </span>arabica</h3>
+						<p class="hover-1-description font-weight-light mb-0">Coffee</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+				  </div>
+			   <div class="row py-5">
+
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/3983" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="https://res.cloudinary.com/mhmd/image/upload/v1570786257/hoverSet-4_fbtjks.jpg" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Manihot </span>esculenta</h3>
+						<p class="hover-1-description font-weight-light mb-0">Cassava</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+				  <!-- DEMO 1 Item-->
+				  <div class="col-lg-6">
+					<a href="https://plants.omicsdb.org/species/3750" class="custom-card">
+					<div class="hover hover-1 text-white rounded"><img src="{{ url_for('static', filename='img/apples_pexels-elizabeth-tr-armstrong-635705.jpg') }}" alt="">
+					  <div class="hover-overlay"></div>
+					  <div class="hover-1-content px-5 py-4">
+						<h3 class="hover-1-title text-uppercase font-weight-bold mb-0"> <span class="font-weight-light">Malus </span>domestica</h3>
+						<p class="hover-1-description font-weight-light mb-0">Apple</p>
+					  </div>
+					</div>
+					</a>
+				  </div>
+
+				</div>
+
+				</div>
+
+			  </div>
+
+		<section>
+
+
+        <!--========= End Twitter =========-->
+
+
+
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'new_base.html' %}
+{% block title %}{{ species["species"]["name"] }}{% endblock %}
+{% block head_description %}
+Omics information for the {{ species["taxonomy"][-4]["name"]  }} {{ species["species"]["name"] }}
+{% endblock %}
+
+{% block content %}
+
+<div class="jumbotron jumbotron-fluid alert-primary text-white">
+  <div class="container">
+    <h1 class="display-4">{{ species["species"]["name"] }}</h1>
+    <p class="">{{ species["taxonomy"][-4]["name"]  }}</p>
+    {% for tax in species["taxonomy"] %}
+    <span class="badge badge-pill badge-primary">{{ tax["name"] }}</span>
+    {% endfor %}
+
+  </div>
+</div>
+
+<div class="container">
+    <div class="row">
+      <div class="col d-flex justify-content-center">
+
+      <div class="card text-md-center">
+        <div class="card-body">
+           <h5 class="card-title">Search for genes</h5>
+          <p class="card-text">
+          <form action="{{ url_for('data_app.query') }}" method="GET" class="form-inline justify-content-md-center">
+            <div class="form-group mb-2">
+                <input type="text" size="40" class="form-control" id="search" name="search" placeholder="Enter min 2 characters">
+            </div>
+            <input name="species" type="hidden" value={{ species["species"]["taxonomy_id"] }}>
+            <button type="submit" class="btn btn-primary mb-2">Query</button>
+          </form>
+          <h6>Examples:{% for example in examples %} <a href="{{url_for('data_app.species')}}{{example['gene']['tax_id']}}/{{ example['gene']['name']}}">{{ example["gene"]["name"] }}</a> {% endfor %} </h6>
+          {{ species["genome_version"] }}
+        </div>
+      </div>
+    </div>
+
+    </div>
+</div>
+<div class="container">
+    <div class="row">
+
+      <div class="card col-md-12 text-md-left overflow-auto">
+        <div class="card-body">
+          <table id="sra-files2" class="display" style="width:100%">
+            <thead>
+             <tr>
+                <td>sample_description</td>
+                <td>experiment_alias</td>
+                <td>experiment_title</td>
+                <td>experiment_accession</td>
+                <td>tissue</td>
+                <td>sample_accession</td>
+                <td>dev_stage</td>
+                <td>study_title</td>
+                <td>sample alias</td>
+                <td>study_alias</td>
+                <td>study_accession</td>
+                <td>QC</td>
+                <td>XML</td>
+            </tr> </thead>
+            <tbody>
+            </tbody>
+            </table>
+        </div>
+    </div>
+  </div>
+</div>
+<script>
+
+
+            $('#sra-files2').DataTable( {
+                //searchPane: true,
+                ajax:  "/api/{{ species['species']['taxonomy_id'] }}/samples",
+                columns: [
+
+                    { "data": "sample_description" },
+                    { "data": "experiment_alias" },
+                    { "data": "experiment_title" },
+                    { "data": "experiment_accession" },
+                    { "data": "tissue" },
+                    { "data": "sample_accession" },
+                    { "data": "dev_stage" },
+                    { "data": "study_title" },
+                    { "data": "sample_alias" },
+                    { "data": "study_alias" },
+                    { "data": "study_accession" },
+                    { "data": "study_accession" },
+                    { "data": "study_accession" ,
+                    "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
+                        $(nTd).html("<a data-toggle='modal' data-target='#modal' href='api/display/{{ species['species']['taxonomy_id'] }}/'"+oData.tax_id+">"+oData.tax_id+" </a>");
+                        }
+                    },
+                ]
+            } );
+
+</script>
+{% block extrajs %}
+
+{% endblock %}
+
+
+<script>
+/*
+  $( "#submit_blast" ).submit(function( event ) {
+    var formValues = $(this).serialize();
+  //  console.log(formValues)
+  //alert( "Handler for .submit() called." );
+
+  event.preventDefault();
+  $.post("{{ url_for('tools_app.blast') }}/{{ species['species']['taxonomy_id'] }}", formValues, function(data){
+    console.log(data);
+
+    var html = '<table class="table table-striped">';
+    html += '<tr>';
+    var flag = 0;
+    html += '<tr><th>Name</th><th>E-value</th><th>PercentID</th></tr>'
+
+    $.each(data[0], function(index, value){
+       html += '<th>'+index+'</th>';
+    });
+    html += '</tr>';
+
+    $.each(data, function(index, value){
+      console.log(value);
+      html += '<tr><td><a href="{{ url_for("data_app.species", tax_id=species["species"]["taxonomy_id"]) }}/'+value["name"]+'">'+value["name"]+'</a></td><td>'+value["evalue"]+'</td><td>'+value["PercentID"]+'</td></tr>'
+
+    //   $.each(value, function(index2, value2){
+    //       html += '<td>'+value2+'</td>';
+    //   });
+  //     html += '<tr>';
+    });
+    html += '</table>';
+    document.getElementById("result").innerHTML =  html;
+    });
+      // Display the returned data in browser
+    //    $("#result").html(data);
+      });
+*/
+</script>
+{% endblock %}

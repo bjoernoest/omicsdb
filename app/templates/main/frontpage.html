@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}OmicsDB{% endblock %}
+{% block head_description %} Accelerating in-silico gene discovery in plants, animals and microbes.{% endblock %}
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+
+
+  <div class="jumbotron jumbotron-fluid alert-primary text-white">
+    <div class="container">
+      <div class="row">
+
+      <div class="col-lg-1">
+        <img src={{url_for('static', filename='images/logo.png') }} height='100px'>
+      </div>
+      <div class="col-lg-8">
+
+      <h1 class="display-4">OmicsDB.org</h1>
+      <p class="display-5" style="color:#FFF">
+      Accelerating in-silico gene discovery in plants, animals and microbes.</p>
+    </div>
+    </div>
+  </div>
+</div>
+
+  <main role="main row">
+
+      <!-- Wrap the rest of the page in another container to center all the content. -->
+
+  <div class="container marketing text-center">
+
+        <!-- Three columns of text below the carousel -->
+        <div class="row">
+          <div class="col-lg-4">
+            <img class="" src="{{ url_for('static', filename='images/leaf.svg') }}" alt="Generic placeholder image" width="140" height="140">
+            <h2>Plants</h2>
+            <p><a class="btn btn-secondary" href="http://plants.omicsdb.org" role="button">Go to »</a></p>
+          </div><!-- /.col-lg-4  rounded-circle -->
+          <div class="col-lg-4">
+            <img class="" src="{{ url_for('static', filename='images/cell.svg') }}" alt="Generic placeholder image" width="140" height="140">
+            <h2>Pathogens</h2>
+            <p><a class="btn btn-secondary" href="http://pathogens.omicsdb.org" role="button">Go to »</a></p>
+          </div><!-- /.col-lg-4 -->
+          <div class="col-lg-4">
+            <img class="" src="{{ url_for('static', filename='images/dna.svg') }}" alt="Generic placeholder image" width="140" height="140">
+            <h2>Mammals</h2>
+            <p><a class="btn btn-secondary" href="http://mammals.omicsdb.org" role="button">Go to »</a></p>
+          </div><!-- /.col-lg-4 -->
+        </div>
+      </div>
+
+
+        <!--
+        <hr class="featurette-divider">
+
+        <div class="col-md-6 offset-md-3">
+          <h1 class="jumbotron-heading  text-center">About and citations</h1>
+           OmicsDB::XX is a portal integrating data across more than 100 microbes. Allowing easy knowledge transfer and comparison across these.
+           If used in your research, please please cite:
+           <blockquote>Hansen, BO., Olsson S. (xx). <em></em>  In progress. <em></em> <a href="">doi:xx/xxx</a>.</blockquote>
+         </div>
+        /.row -->
+        <!-- START THE FEATURETTES
+
+
+        <div class="container">
+
+
+        <hr class="featurette-divider">
+        <div class="row"><div class="col-md-12 center"><h1 class="size-48 is-title1-48 is-title-lite">OUR FEATURES</h1></div></div><div class="row"><div class="col-md-12 center"><div class="spacer height-40"></div></div></div><div class="row"><div class="col-md-6"><div class="row"><div class="col-md-3 center"><p style="line-height:1;margin-top:0">
+        	<i class="icon ion-android-bulb size-64"></i>
+        </p></div><div class="col-md-9"><h3>FEATURE ITEM </h3>
+        <p>Lorem Ipsum is simply dummy text of the printing industry.</p></div></div></div><div class="col-md-6"><div class="row"><div class="col-md-3 center"><p style="line-height:1;margin-top:0">
+        	<i class="icon ion-android-checkmark-circle size-64"></i>
+        </p></div><div class="col-md-9"><h3>FEATURE ITEM </h3>
+        <p>Lorem Ipsum is simply dummy text of the printing industry.</p></div></div></div></div><div class="row"><div class="col-md-12 center"><div class="spacer height-40"></div></div></div><div class="row"><div class="col-md-6"><div class="row"><div class="col-md-3 center"><p style="line-height:1;margin-top:0">
+        	<i class="icon ion-android-favorite-outline size-64"></i>
+        </p></div><div class="col-md-9"><h3>FEATURE ITEM </h3>
+        <p>Lorem Ipsum is simply dummy text of the printing industry.</p></div></div></div><div class="col-md-6"><div class="row"><div class="col-md-3 center"><p style="line-height:1;margin-top:0">
+        	<i class="icon ion-wrench size-64"></i>
+        </p></div><div class="col-md-9"><h3>FEATURE ITEM </h3>
+        <p>Lorem Ipsum is simply dummy text of the printing industry.</p></div></div></div>
+        <!-- /END THE FEATURETTES
+        </div>-->
+        <div class="container">
+        <hr class="featurette-divider">
+        </div>
+      <div class="container">
+
+        <div class="row featurette">
+          <div class="col-md-7">
+            <h2 class="featurette-heading">Integrated data platform<span class="text-muted"> accellerating discovery.</span></h2>
+            <p class="lead">OmicsDB offers an integrated platform for studying biological networks in multiple organisms, as well as accessing gene expression data.
+            By expanding the classic single species databases across species, it is possible to leverage the amount of information to an even higher level.</p>
+          </div>
+          <div class="col-md-5">
+            <img class="featurette-image img-fluid mx-auto" alt="500x500" style="width: 500px; height: 500px;" src="{{ url_for('static', filename='images/artificial-intelligence.png') }}" data-holder-rendered="true">
+          </div>
+        </div>
+
+        <hr class="featurette-divider">
+
+        <div class="row featurette">
+          <div class="col-md-7 order-md-2">
+            <h2 class="featurette-heading">Curated data <span class="text-muted">ready to use.</span></h2>
+            <p class="lead">We curate gene expression data from RNA-seq and microarrays in our database, enabling you to perform multiple different forms of analysis within genomics.
+                    We offer a wide range of web-tools to assist you in visualization and analysis of plantpathogen transcriptomics data from different conditions, treatments and tissues.
+                    Our database is the largest database specialized with plant pathogen gene expression data, and contains data from nimblegen, agilent, affymetrix as well as rna-seq.
+                    If you have special needs, we can help you how to perform analysis on gene expression data both from microarrays and rna-seq.</p>
+          </div>
+          <div class="col-md-5 order-md-1">
+            <img class="featurette-image img-fluid mx-auto" alt="500x500" style="width: 500px; height: 500px;" src="{{ url_for('static', filename='images/artificial-intelligence.svg') }}" data-holder-rendered="true">
+          </div>
+        </div>
+
+        <hr class="featurette-divider">
+
+        <div class="row featurette">
+          <div class="col-md-7">
+            <h2 class="featurette-heading">Analysis and visualization <span class="text-muted">with the click of a button.</span></h2>
+            <p class="lead">To make further analysis easier we also provide interpro domains, Gene ontology annotation, Orthologs, protein interaction data and protein sequences.</p>
+                <p class="lead">We offer the possibility to obtain and plot the expression profiles of your gene(s) of interrest, both as a line plot and as a heatmap.</p>
+                <h2>Gene co-expression</h2>
+                <p class="lead">Since similar patterns in gene expression profiles often suggest functional relationships between the genes, gene co-expression networks are a great way of identifying possible related genes to your gene of interrest.
+                We offer the possibility to expore gene co-expression networks, for identifying possible functional related genes.</p>
+          </div>
+          <div class="col-md-5">
+                      <br><br><br><br><br><br>
+            <img class="featurette-image img-fluid mx-auto" data-src="holder.js/500x500/auto" alt="500x500" style="width: 500px; height: 500px;" src="{{ url_for('static', filename='images/report.svg') }}" data-holder-rendered="true">
+
+          </div>
+        </div>
+
+
+
+
+      </div><!-- /.container -->
+      <!-- FOOTER -->
+    </main>
+
+
+{% endblock %}

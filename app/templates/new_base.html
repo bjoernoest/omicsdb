@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <!--========= Meta Tags =========-->
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
+        <title>{% block title %}{% endblock %} - OmicsDB</title>
+        <meta name="description" content="{% block head_description %}OmicsDB offers an integrated platform for studying biological networks in multiple organisms, as well as expression and genomic data{% endblock %}">
+
+        <meta name="author" content="Bjoern Oest Hansen">
+        <meta name="keywords" content="coexpression, networks, omics">
+        <script type="application/ld+json"> {
+
+        "@context" : "https://www.schema.org",
+        "@type" : "Organization",
+        "legalName" : "OmicsDriven",
+        "founder": "Bjoern Oest Hansen",
+        "brand":"OmicsDB",
+        "url":"www.omicsdb.org",
+        "email":"contact@omicsdriven.com"
+        } </script>
+        <link rel="icon" href="https://getbootstrap.com/favicon.ico">
+        <!--========= Meta Tags =========-->
+
+        <!--========= Stylesheets =========-->
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}"/>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/fontawesome-all.min.css') }}"/>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/swiper-bundle.min.css') }}"/>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/new_frontpage.css') }}"/>
+        <!--========= Stylesheets =========-->
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/jquery.dataTables.min.css') }}">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
+        <link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/cookieconsent2/3.1.0/cookieconsent.min.css" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/toastr.min.css') }}" >
+
+        <link href="{{ url_for('static', filename='font-awesome-4.0.3/css/font-awesome.css') }}" rel="stylesheet" type="text/css" />
+
+
+
+          </head>
+            <body>
+    <style>
+        html {
+          position: relative;
+          min-height: 100%;
+        }
+
+
+        body {
+            font-family: "Open Sans", sans-serif;
+            color: #4d4643;
+
+        	}
+
+        body {
+          font-family: 'Poppins', sans-serif;
+          background: #fafafa;
+        }
+
+        hr {
+          padding-top:30px;
+          padding-bottom: 30px;
+        }
+
+        .alert-primary {
+          color: #004085;
+          background-color: #36b8d5;
+          border-color: #36b8d5;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background-color: #36b8d5;
+            border-color: #36b8d5;
+        }
+
+        main > .container {
+          padding: 60px 0px 60px;
+        }
+
+        main > .container-fluid {
+          padding: 60px 0px 60px;
+        }
+
+        .breadcrumb {
+          border: None;
+          background-color: #FFF;
+        }
+
+        code {
+          font-size: 80%;
+        }
+
+        @import "https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700";
+
+        p {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1em;
+            font-weight: 300;
+            line-height: 1.7em;
+            color: #999;
+        }
+
+        #cy {
+        			width: 100%;
+        			height: 600px;
+        			position: relative;
+        			left: 0;
+        			top: 0;
+        			z-index: 999;
+        }
+
+        /* ---------------------------------------------------
+            SIDEBAR STYLE
+        ----------------------------------------------------- */
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+
+
+
+
+        /* ---------------------------------------------------
+            CONTENT STYLE
+        ----------------------------------------------------- */
+
+        #content {
+            width: 100%;
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        #content-inner {
+            padding: 60px;
+            transition: all 0.3s;
+            top: 0;
+            right: 0;
+        }
+
+
+        <!--[if lt IE 9]> <script src="{{ url_for('static', filename='js/html5shiv.min.js') }}"></script> <![endif]-->
+        <!--[if lt IE 9]> <script src="{{ url_for('static', filename='js/respond.min.js') }}"></script> <![endif]-->
+
+
+
+
+
+##parallax
+
+ /* Turn off parallax scrolling for all tablets and phones. Increase/decrease the pixels if needed */
+@media only screen and (max-device-width: 1366px) {
+  .parallax {
+    background-attachment: scroll;
+  }
+}
+
+
+.parallax_bar {
+  color:#FFF;
+   background: linear-gradient( rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25) ), url("{{ url_for('static', filename='img/plants.jpg') }}");
+}
+
+
+.parallax {
+  /* The image used */
+
+  /* Set a specific height */
+  height: 500px;
+
+  /* Create the parallax scrolling effect */
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+
+  position: relative;
+  text-align: center;
+}
+
+/* Centered text */
+.centered {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+
+.btn-default {
+	padding: 10px 35px;
+    background: #36b8d5;
+    border: 1px solid #36b8d5;
+    color: #fff;
+    border-radius: 26px;
+    text-transform: uppercase;
+    font-size: 14px;
+    letter-spacing: 1px;
+    -webkit-transition: all 0.4s ease-in-out;
+    -o-transition: all 0.4s ease-in-out;
+    transition: all 0.4s ease-in-out;
+    font-weight: bold;
+}
+.btn-default:hover {
+	color: #36b8d5;
+    background: #FFF;
+}
+
+.header {
+    width: 100%;
+    min-height: 74vh;
+}
+
+.header .swiper-container {
+    width: 100%;
+    height: 74vh;
+}
+
+
+.twitter-timeline {
+  max-width: 100%;-
+  max-height: 1000px;
+}
+.twitter-div {
+  display: inline-block;
+  margin: 0 auto;
+  padding: 3px;
+}
+###
+
+.carousel {
+    top:0;
+
+}
+.carousel-inner {
+	max-width:1000px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.carousel-caption {
+	color:#101010;
+
+	background-color:white;
+	margin-bottom:0px;
+	padding-bottom:0px;
+	position: relative;
+    left: 0;
+    top: 0;
+}
+
+
+.carousel-nav
+{
+    font-size: 18px;
+	margin: 10%;
+	margin-top:20%;
+    background-color: #00b3e7;
+    border-radius: 50%;
+    position: absolute;
+	bottom: 100px;
+    color: #ffffff;
+    text-align: center;
+    line-height: 98px;
+    width: 92px;
+    height: 92px;
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    -ms-border-radius: 50%;
+    -o-border-radius: 50%;
+    display: inline-block;
+}
+
+##
+
+
+#
+.counter
+{
+    background-color: #36b8d5;
+    text-align: center;
+}
+.employees,.customer,.design,.order
+{
+    margin-top: 70px;
+    margin-bottom: 70px;
+
+	 font-size: 24px;
+    color: #000000;
+    line-height: 34px;
+}
+.counter-layout
+{
+    font-size: 18px;
+    background-color: #36b8d5;
+    border-radius: 50%;
+    position: relative;
+    color: #ffffff;
+    text-align: center;
+    line-height: 92px;
+    width: 92px;
+    height: 92px;
+    -webkit-border-radius: 50%;
+    -moz-border-radius: 50%;
+    -ms-border-radius: 50%;
+    -o-border-radius: 50%;
+    display: inline-block;
+}
+
+.swiper-container {
+height: 800px;
+}
+
+.parallax h2 {
+  font-size:40px;
+  color:#FFF;
+}
+
+.lead {
+  color:#fff
+}
+
+</style>
+<style>
+.navbar-light .navbar-brand {
+  color:#414141;
+}
+
+</style>
+
+<style>
+/* The sidebar menu */
+.sidebar {
+
+  height: 400px; /* 100% Full-height */
+  width: 250; /* 0 width - change this with JavaScript */
+  position: fixed; /* Stay in place */
+  z-index: 1; /* Stay on top */
+  top: 30%;
+  left: 0;
+  overflow-x: hidden; /* Disable horizontal scroll */
+  padding-top: 60px; /* Place content 60px from the top */
+  transition: 0.5s; /* 0.5 second transition effect to slide in the sidebar */
+}
+
+/* On smaller screens, where height is less than 450px, change the style of the sidenav (less padding and a smaller font size) */
+@media screen and (max-height: 450px) {
+  .sidebar {padding-top: 15px;}
+  .sidebar a {font-size: 18px;}
+}
+</style>
+<script src="{{ url_for('static', filename='js/jquery-3.3.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/toastr.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jquery.dataTables.min.js') }}"></script>
+
+{% block extrahead %}{% endblock %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<script>
+  toastr.options.closeDuration = 5000;
+
+  toastr.warning('{{ message }}')
+</script>
+{% endfor %}
+{% endwith %}
+
+    <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js"></script>
+        <!--========= Start Navbar =========-->
+            <nav class="navbar navbar-expand-lg navbar-light">
+                <div class="container">
+                  <a class="navbar-brand" href="{{ url_for('main_app.index') }}">
+                    <img src={{url_for('static', filename='img/logo.png') }} height='30'>
+                    OmicsDB</a>
+                  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navcontent" aria-controls="navcontent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"><i class="fa fa-bars fa-lg" aria-hidden="true"></i></span>
+                  </button>
+                  <div class="collapse navbar-collapse" id="navcontent">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item active">
+                        <a class="nav-link" href="{{ url_for('main_app.index') }}">Home<span class="sr-only">(current)</span></a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main_app.resources') }}">Resources</a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('data_app.species') }}">Species</a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('tools_app.tools') }}">Tools</a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main_app.about') }}">About</a>
+                        </li>
+                        <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('main_app.contact') }}">Contact</a>
+                        </li>
+
+
+                        {% if current_user.is_authenticated %}
+
+                        <li class="nav-item dropdown">
+                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                           Signed in as {{ current_user.email }}
+                         </a>
+
+                         <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                           <a class="dropdown-item" href="{{ url_for("data_app.favorites") }}">favorites</a>
+                           <a class="dropdown-item" href="{{ url_for("admin_app.dashboard") }}">Dashboard</a>
+                           <div class="dropdown-divider"></div>
+                           <a class="dropdown-item" href="{{ url_for("security.logout") }}">Logout</a>
+                         </div>
+                        </li>
+
+                             {% else %}
+                        <li class="nav-item">
+                             <a class="nav-link search" href="{{ url_for('security.login') }}">Login</a>
+                        </li>
+                             {% endif %}
+
+                    </ul>
+                  </div>
+                </div>
+            </nav>
+            <!--========= End Header =========-->
+
+<div id="mySidebar" class="sidebar">
+  {% block sidebar %}{% endblock %}
+</div>
+
+
+        <div id="content" vocab="http://schema.org/">
+            <main>
+            {% block content %}{% endblock %}
+            </main>
+        </div>
+        <!--========= Start Footer =========-->
+
+        <footer class="footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-md-5">
+                        <div class="main-content">
+                            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="logo" style="width:40px">OmicsDB
+                            <p>
+                                OmicsDB is a platform assisting scientists in navigating the oceans of biological data currently being generated.
+                            </p>
+                            <p>
+                                It allows users to find, access, share and visualise biological data in a user friendly interface. Our platform already cover a large amount of publicly available data. And can easily be expanded to new species or data types.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <div class="quick-links">
+                            <h4>Quick Links</h4>
+                            <ul class="list-unstyled">
+                                <li><a href="https://www.omicsdb.org">Home</a></li>
+                                <li><a href="{{ url_for('main_app.about')}} ">About</a></li>
+                                <li><a href="{{ url_for('main_app.terms') }}">Terms & Conditions</a></li>
+                                <li><a href="{{ url_for('main_app.impressum') }}">Impressum</a></li>
+                                <li>Powererd by <a href="http://www.omicsdriven.com">OmicsDriven</a></li>
+
+								<li><a href="#" class="twitter"><i class="bx bxl-twitter"></i></a></li>
+								<li><a href="#" class="twitter"><i class="bx bxl-linkedin"></i></a></li>
+
+
+
+                            </ul>
+
+
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-2">
+                        <div class="quick-links">
+                            <h4>Resouces</h4>
+                            <ul class="list-unstyled">
+                                <li><a href="http://plants.omicsdb.org">Plants</a></li>
+                                <li><a href="http://plants.omicsdb.org">Pathogens</a></li>
+                                <li><a href="http://mammals.omicsdb.org">Mammals</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <div class="contact">
+                            <h4>Contact Us</h4>
+                            <ul class="list-unstyled">
+                                <li>(+49) 176 93 757879</li>
+                                <li><a href="mailto:contact@omicsdriven.com">contact@omicsdriven.com</a></li>
+                                <li><a href="http://wwww.omicsdriven.com">wwww.omicsdriven.com</a></li>
+                                <li>Oestergade 76,4340 Denmark</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <div class="copyright">
+            <div class="container">
+                Copyright &copy; 2021. All Rights Reserved by OmicsDB.
+            </div>
+        </div>
+
+        <!--========= End Footer =========-->
+
+        <!--========= Scripts =========-->
+        <script src="{{ url_for('static', filename='js/popper.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/swiper-bundle.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js"></script>
+
+
+		<script>
+		$('.counter-count').each(function () {
+				$(this).prop('Counter',0).animate({
+					Counter: $(this).text()
+				}, {
+					duration: 5000,
+					easing: 'swing',
+					step: function (now) {
+						$(this).text(Math.ceil(now));
+					}
+				});
+			});
+		</script>
+
+
+
+
+    <script>
+
+    $(document).ready(function () {
+
+        $('#sidebarCollapse').on('click', function () {
+            $('#sidebar').toggleClass('active');
+        });
+
+    });
+    </script>
+
+
+
+    <script>
+        (function(d, w, c) {
+            w.ChatraID = 'Ggxe27SuxGbWH6MEb';
+            var s = d.createElement('script');
+            w[c] = w[c] || function() {
+                (w[c].q = w[c].q || []).push(arguments);
+            };
+            s.async = true;
+            s.src = 'https://call.chatra.io/chatra.js';
+            if (d.head) d.head.appendChild(s);
+        })(document, window, 'Chatra');
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="https://cdn.wpcc.io/lib/1.0.2/cookieconsent.min.css"/>
+    <script src="https://cdn.wpcc.io/lib/1.0.2/cookieconsent.min.js" defer></script>
+    <script>window.addEventListener("load", function(){window.wpcc.init({"border":"thin","corners":"small","colors":{"popup":{"background":"#f6f6f6","text":"#000000","border":"#555555"},"button":{"background":"#555555","text":"#ffffff"}},
+    "position":"bottom","content":{"message":"We use cookies and other tracking technologies to improve your browsing experience on our website, to show you personalized content and targeted ads, to analyze our website traffic, and to understand where our visitors are coming from. By browsing our website, you consent to our use of cookies and other tracking technologies."}})});</script>
+
+
+        <!-- Hotjar Tracking Code for http://www.omicsdb.org -->
+        <script>
+            (function(h,o,t,j,a,r){
+                h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+                h._hjSettings={hjid:1147708,hjsv:6};
+                a=o.getElementsByTagName('head')[0];
+                r=o.createElement('script');r.async=1;
+                r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+                a.appendChild(r);
+            })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+        </script>
+
+
+        <script>
+
+            $('a[data-target="#helpModal"], abbr[data-target="#helpModal"]').click(function(ev) {
+                ev.preventDefault();
+                var target = $(this).attr("href");
+                  // load the url and show modal on success
+                  $("#helpModal .modal-content").load(target, function() {
+
+                    $("#helpModal").modal("show");
+                  });
+              });
+
+        </script>
+        
+    {% block extrajs %}
+    {% endblock %}
+        <!--========= Scripts =========-->
+    </body>
+</html>

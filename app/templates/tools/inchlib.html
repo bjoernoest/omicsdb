@@ -1,0 +1,45 @@
+{% extends "new_base.html" %}
+{% block title %} Tools {% endblock %}
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/clustergrammer.css')}}">
+
+<div class="container">
+
+     <ol class="breadcrumb">
+       <li class="breadcrumb-item"><a href="{{ url_for('main_app.index')}}">Home</a></li>
+       <li class="breadcrumb-item"><a href="{{ url_for('tools_app.tools')}}">Tools</a></li>
+       <li class="breadcrumb-item active" aria-current="page">Blast</li>
+     </ol>
+
+</div>
+
+
+    <script src="{{ url_for('static', filename='js/jquery-2.0.3.min.js')}}"></script>
+    <script src="{{ url_for('static', filename='js/kinetic-v5.1.0.min.js')}}"></script>
+    <script src="{{ url_for('static', filename='js/inchlib-1.2.0.min.js')}}"></script>
+    <script>
+
+    $(document).ready(function() { //run when the whole page is loaded
+        window.inchlib = new InCHlib({ //instantiate InCHlib
+            target: "inchlib", //ID of a target HTML element
+            metadata: true, //turn on the metadata
+            column_metadata: true, //turn on the column metadata
+            max_height: 1200, //set maximum height of visualization in pixels
+            width: 1000, //set width of visualization in pixels
+            heatmap_colors: "Greens", //set color scale for clustered data
+            metadata_colors: "Reds", //set color scale for metadata
+        });
+
+        inchlib.read_data_from_file("{{ url_for('static', filename='example.json')}}"); //read input json file
+        inchlib.draw(); //draw cluster heatmap
+    });
+    </script>
+
+<body>
+    <div id="inchlib"></div>
+</body>
+
+
+  {% endblock %}

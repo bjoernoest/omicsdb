@@ -1,0 +1,45 @@
+import os
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Tue Nov 10 17:59:41 2020
+
+@author: oesthans
+"""
+
+import boto3
+import subprocess
+from datetime import datetime
+import pandas as pd
+from neo4j import GraphDatabase
+
+driver = GraphDatabase.driver(os.environ.get('NEO4J_URI', 'bolt://localhost:7687'), auth=(os.environ.get('NEO4J_USER', 'neo4j'), os.environ.get('NEO4J_PASSWORD', 'neo4j')))
+
+
+def get_db():
+    neo4j_db = driver.session()
+    return neo4j_db
+
+
+df = pd.read_csv("/home/oesthans/Downloads/BIOGRID-ALL-4.2.191.tab3.txt", sep="\t")
+
+#df = df[df["Organism ID Interactor A"] == 3702]
+
+df = df[['Systematic Name Interactor A',
+         'Systematic Name Interactor B', 'Official Symbol Interactor A',
+         'Official Symbol Interactor B', 'Experimental System',
+         'Experimental System Type',
+         'Organism ID Interactor A', 'Organism ID Interactor B', 'Throughput',
+         ]]
+df.values
+
+db = get_db()
+query = '''UNWIND lines as row
+MATCH (a:gene {locusName:row[0], species:toString(row[6])})
+MATCH (b:gene {locusName:row[1], species:toString(row[7])})
+MERGE (a)-[:relationship {rel_type:row[5], method: row[4]}]-(b)
+'''
+
+db.run(query, lines=list(tmp[0]))
+
+tmp = [p for p in df.values]

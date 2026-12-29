@@ -1,0 +1,77 @@
+{% extends 'new_base.html' %}
+
+{% block title %}About {% endblock %}
+{% block head_description %}Curated information free for academics{% endblock %}
+
+{% block extrahead %}
+<style>
+  .parallax_bar {
+  color:#FFF;
+   background: linear-gradient( rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25) ), url("img/headers/pexels-photo-127713-min.jpeg");
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+
+<!--========= Start Parallax =========-->
+        <section class="section-bg" id="parallax">
+            <!-- Start Header Content -->
+			<div class="parallax parallax_bar">
+			  <div class="centered">
+				<div class="overlay-content" style="padding: 12rem!important;">
+					  	<div class="blogspot-head text-center">
+							<h2>We help you grow by delivering connected data at your fingertips</h2>
+						</div>
+				</div>
+			  </div>
+            <!-- End Header Content -->
+        </section>
+
+		<!--========= End Parallax =========-->
+        <!--========= Start About =========-->
+
+        <section class="about">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12 col-md-6">
+                        <div class="about-data">
+                            <p>
+								Developing new hypotheses and identifying novel gene candidates for a given trait require often extensive research into existing data. Gathering and processing this is a time-consuming task.
+								</p>
+                <p>
+								By bringing data together we increase the value. It allows to compare and transfer information across species we allow researchers to focus on their research and gene discovery and not on data integration.
+                OmicsDB allows users to find and visualize biological knowledge from both literature, genomics, transcriptomics, co-expression networks, protein interaction networks.
+              </p>
+              <p>
+              OmicsDB is an independent database service delivered by <a href="http://www.omicsdriven.com/">OmicsDriven</a>.
+              </p>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                      <div class="about-data">
+
+                        <p class="card-text">
+        								Our goal is to enable a deeper understanding of biology and to help scientists  assist scientists in navigating the oceans of biological data currently being generated.
+                        We deliever easy access to analysed transcriptomics data from multiple species, currently focusing on plant pathogens.
+                        Allowing  users to find, access, share and visualise biological data in a user friendly interface. Our platform already cover a large amount of publicly available data. And can easily be expanded to new species or data types.
+                      <p class="card-text">
+
+                      All resources are released WITHOUT ANY WARRANTY. Currently everything are free to academic entities and for research purposes only. <br>
+                      For commercial use please contact us. <a href="mailto:sales@omicsdriven.com">sales@omicsdriven.com</a>.
+                    </p>
+                    <p class="card-text">
+
+                      We also analyse -omics data as well as assisted with experimental designs. Please <a href="{{ url_for('main_app.contact') }}">contact us </a>
+                      to hear more about how we can help you get the most out of your data.</p>
+                        </div>
+                    </div>
+                </div>
+        </section>
+
+        <!--========= End About =========-->
+
+
+{% endblock %}

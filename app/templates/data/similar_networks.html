@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Find similar networks related to {{ query }} {% endblock %}
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<div class="container">
+    <div id="result">
+
+        <div class="page-header">
+            <h1>Ortholog</h1>
+        </div>
+Genes with similar neighborhood. Select up to four for visualizing them side by side.
+<br>
+<form action="{{  url_for('data_app.alignO') }}" method="get">
+<div class="panel panel default">
+        <div class="table-responsive">
+          <table id="similar" class="display" style="width:100%">
+    	  <thead>
+		  <tr>
+      <th><input class="single-checkbox" type="checkbox" name="gene" value="{{ query }}"></th>
+              <th><a href="{{ url_for('data_app.gene', tax_id = tax_id, accession = query) }}">{{ query }}</a></th>
+      <th>Query gene</th>
+      <th></th>
+      <th></th>
+    		</tr>
+
+		  <tr>
+      <th>#</th>
+      <th>Gene</th>
+      <th>Function</th>
+      <th>Species</th>
+      <th>Shared</th>
+      <th>Orthologs</th>
+    		</tr>
+
+			</thead>
+
+    	  <tbody>
+
+<label></label>
+
+
+    	  </tbody>
+
+  </table>
+          </div>
+
+  <input type="submit" value="Compare networks" class="btn btn-success">
+
+</form>
+
+
+</div>
+</div>
+</div>
+
+<script>
+  $('#similar').DataTable( {
+      "ajax": "/api/similar/{{query|safe}}",
+      "order": [[ 4, "desc" ]],
+
+      "columns": [
+          { "data": "accession" ,
+          "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
+              $(nTd).html("<input type='checkbox' name='gene' value=" + oData.accession +">");
+              }
+          },
+
+          {
+              "data": "accession",
+              "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
+                  $(nTd).html("<a href=/species/" + oData.tax_id + "/" + oData.accession + ">" + oData.accession  + "</a>");
+              }
+          },
+          { "data": "function" },
+          { "data": "species" },
+
+          { "data": "shared" },
+          { "data": "total" }
+
+      ]
+  } );
+
+
+
+
+$('input[type=checkbox]').change(function(e){
+   if ($('input[type=checkbox]:checked').length > 4) {
+        $(this).prop('checked', false)
+        alert("Currently you can only select 4 species.<br>Deselect one to select another");
+   }
+})
+</script>
+
+
+{% endblock %}

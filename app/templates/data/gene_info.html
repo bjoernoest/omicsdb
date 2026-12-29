@@ -1,0 +1,661 @@
+{% extends 'new_base.html' %}
+{% block title %}
+{{ gene_info.transcriptName}} - {{ gene_info.function }} {{gene_info.tax_name }} {% endblock %}
+
+{% block head_description %} {% if gene_info.tf %} Is a transcription factor from family {{ gene_info.tf }} - {{ gene_info.function }} {% elif gene_info.cazy %} Is a carbohydrate active enzyme {{ gene_info.cazy }} - {{ gene_info.function }} {% else %} {{ gene_info.function }} {{ gene_info.transcriptName}} from {{ gene_info.species_name }} {{ gene_info.orthologs }} {% endif %} {% if gene_info.description %} {{ gene_info.description }} {% endif %} {% endblock %}
+
+{% block breadcrumbs %} test {% endblock %}
+
+{% block extrahead %}
+
+{% endblock %}
+
+{% block sidebar %}
+<div id="scrollspy" class="list-group">
+  <a class="list-group-item list-group-item-action" href="#geneprofile">Gene profile</a>
+  <a class="list-group-item list-group-item-action" href="#ontology">Ontologies</a>
+  <a class="list-group-item list-group-item-action" href="#sequences">Sequences</a>
+  <a class="list-group-item list-group-item-action" href="#coexpressed">Coexpressed genes</a>
+  <a class="list-group-item list-group-item-action" href="#cy">Network</a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+
+<link href="{{ url_for('static', filename='css/cytoscape.js-panzoom.css') }}" rel="stylesheet" type="text/css" />
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/dc/2.1.1/dc.css" />
+<style>
+    #cy {
+        width: 100%;
+        height: 800px;
+        position: relative;
+        left: 0;
+        top: 0;
+        z-index: 100;
+    }
+
+    #plotly_expression .axis.x .tick text {
+        text-anchor: end;
+        transform: rotate(-60deg) translate(-10px, -12px);
+    }
+
+    #range.dc-chart .axis {
+        display: none;
+    }
+    #range svg {
+        display: block;
+        /* default inline causes padding? */
+    }
+    h2 {
+      font-size:16px;
+    }
+    h2 .bold {
+        font-weight: 700;
+    }
+
+
+
+</style>
+<div class='container'>
+<div data-spy="scroll" data-target="#scrollspy" data-offset="0">
+
+
+    <div class="card mb-3" style="width: 100%;">
+        <div class="card-body"><h4 style = "color:#999">{{gene_info.tax_name }}</h4>
+            <h1 class="card-title" id="geneprofile">{{ gene_info.name}} - {{ gene_info.function }}
+              {% if current_user.is_authenticated %}
+              {{ favorite }}
+
+            {% if favorite ==  True %}
+              <i class="fas fa-star" name="fav" onClick="testfunction()" id="fav" onMouseOver="this.style.cursor='pointer'"></i>
+              {% else %}
+              <i class="far fa-star" name="fav" onClick="testfunction()" onMouseOver="this.style.cursor='pointer'"></i>
+              {% endif %}
+            </h1>
+            {% endif %}
+
+            <p class="card-text">
+
+        </div>
+    </div>
+
+    <script>
+function testfunction() {
+ var icon = $('.fa-star');
+  if(icon.hasClass('far')){
+	icon.toggleClass("far fas")
+	$('#favorite_event').val('add')
+  $('#favorites').attr('action', "/api/list/add_to_list");
+	var frm = $('#favorites');
+
+  $.ajax({
+                type:frm.attr('method'),
+                url: frm.attr('action'),
+                data: frm.serialize(),
+                success: function (data) {
+                    console.log("added")
+                  }
+                });
+    //            ev.preventDefault();
+  }
+  else{
+	icon.toggleClass("fas far")
+	$('#favorite_event').val('remove')
+  $('#favorites').attr('action', "/api/list/remove_from_list");
+  var frm = $('#favorites');
+  //frm.submit(function (ev) {
+
+   console.log($(this).attr('action'))
+	 $.ajax({
+        type: "POST",
+        url:  "/api/list/remove_from_list",
+        data: frm.serialize(),
+        success: function (data) {
+          console.log('removed');
+        }
+	    });
+      //ev.preventDefault();
+    //  });
+  }
+}
+
+//$('#favorites').submit(function (ev) {
+//          $.ajax({
+//            type: frm.attr('method'),
+//            url: frm.attr('action'),
+//            data: frm.serialize(),
+//            success: function (data) {
+//                alert('ok');
+//            }
+//        });
+//});
+    </script>
+
+{% if current_user.is_authenticated %}
+<form action="{{ url_for('api_app.remove_from_list') }}" method="post" id="favorites">
+  <input type="hidden" id="tax_id" name="tax_id" value="{{ gene_info.species }}">
+  <input type="hidden" id="gene" name="gene" value="{{ gene_info.name }}">
+  <input type="hidden" id="list_name" name="list_name" value="Favorites">
+  <input type="hidden" id="user_email" name="user_email" value="{{ current_user.email }}">
+</form>
+{% endif %}
+
+    <div class="card text-center mb-3">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs flex-column flex-sm-row">
+                <li class="nav-item">
+                    <a class="nav-item nav-link active flex-sm-fill" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><h3>Gene Info</h3></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-item nav-link flex-sm-fill" id="nav-domain-tab" data-toggle="tab" href="#nav-domain" role="tab" aria-controls="nav-domain" aria-selected="false"><h3>Protein Domains</h3></a>
+                </li>
+                <!--
+                <li class="nav-item">
+                    <a class="nav-item nav-link" id="nav-gff-tab" data-toggle="tab" href="#nav-gff" role="tab" aria-controls="nav-gff" aria-selected="false"><h3>GFF</h3></a>
+                </li>
+                -->
+                <li class="nav-item">
+                    <a class="nav-item nav-link flex-sm-fill" id="nav-publications-tab" data-toggle="tab" href="#nav-publications" role="tab" aria-controls="nav-publications" aria-selected="false"><h3>Publications</h3></a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+                <div class="card-body">
+                    <div class="row ">
+                        <div class="col-md-5 col-sm-3 text-sm-left">
+                          <h2> Organism <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={{ gene_info.tax_id }}">{{ gene_info.tax_name }}</a></h2>
+                            <h2>Synonyms {% if gene_info.synonyms %}
+                                                        {% for syn in gene_info.synonyms %} {{ syn }}, {% endfor %}
+                                                        {% else %}
+                                                        No synonyms
+                                                        {% endif %}</h2>
+                            <h2> Description {{ gene_info.function }}</h2>
+                            <h2>Gene Name: {{ gene_info.geneName }}</h2>
+                            <h2>Locus: {{ gene_info.locusName }}</h2>
+                            <h2>Peptide: {{ gene_info.peptideName }}</h2>
+                            <h2>Transcript: {{ gene_info.transcriptName}}</h2>
+                            {% if gene_info.uniprot %}
+                            <h2>  {{ gene_info.Uniprot}} </h2>
+                            {% endif %}
+                            {% if gene_info.tf %}
+                            <h2> {{ gene_info.tf }} </h2>
+                            {% endif %}
+                            {% if gene_info.cazy %}
+                            <h2> {{ gene_info.cazy }} </h2>
+                            {% endif %}
+
+                            {% if gene_info.uniprot %} Uniprot<br>{% endif %}
+                            {% if gene_info.tf %} Transcription Factor<br>{% endif %}
+                            Ortholog<br>
+                        </div>
+
+                        <div class="col-md-10 text-sm-left" id="orthologs"></div>
+                        <div id = "pathway"></div>
+                  </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nav-domain" role="tabpanel" aria-labelledby="nav-domain">
+                <div class="card-body">
+                    <table id="domain" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Domain</th>
+                                <th>Evalue</th>
+                                <th>Start</th>
+                                <th>Stop</th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Type</th>
+                                <th>Domain</th>
+                                <th>Evalue</th>
+                                <th>Start</th>
+                                <th>Stop</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nav-gff" role="tabpanel" aria-labelledby="nav-gff">
+                <div class="card-body">
+
+                    <table id="GFF_table" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Transcript</th>
+                                <th>Start</th>
+                                <th>Stop</th>
+                                <th>Strand</th>
+                                <th>Frame</th>
+                                <th>Score</th>
+
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Transcript</th>
+                                <th>Start</th>
+                                <th>Stop</th>
+                                <th>Strand</th>
+                                <th>Frame</th>
+                                <th>Score</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                </div>
+
+            </div>
+
+            <div class="tab-pane fade" id="nav-publications" role="tabpanel" aria-labelledby="nav-publications">
+                <div class="card-body">
+
+                    <table id="publications" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>DOI</th>
+                                <th>Published</th>
+                                <th>Title</th>
+                                <th>Citing</th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>DOI</th>
+                                <th>Published</th>
+                                <th>Title</th>
+                                <th>Citing</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3" style="width: 100%;">
+        <div class="card-body">
+            <h5 class="card-title">Gene Ontology</h5>
+
+            <table id="ontology" class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Namespace</th>
+                        <th>Function</th>
+                        <th>Evidence</th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                      <th>Name</th>
+                      <th>Namespace</th>
+                      <th>Function</th>
+                      <th>Evidence</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+<!-- 
+    <div class="card mb-3" style="width: 100%;">
+        <div class="card-body">
+            <h5 class="card-title">Gene expression</h5>
+            <p class="card-text">
+                <div class="table-responsive" id="plotly_expression"></div>
+            </p>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+
+        <div class="card-header" id="sequences">
+            <ul class="nav nav-tabs card-header-tabs flex-column flex-sm-row">
+                <li class="nav-item">
+                    <a class="nav-item nav-link active flex-sm-fill" id="nav-home-tab" data-toggle="tab" href="#nav-peptide" role="tab" aria-controls="nav-home" aria-selected="true"><h3>Peptide</h3></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-item nav-link flex-sm-fill" id="nav-profile-tab" data-toggle="tab" href="#nav-cds" role="tab" aria-controls="nav-domain" aria-selected="false"><h3>CDS</h3></a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-peptide" role="tabpanel" aria-labelledby="nav-home-tab">
+                <div class="result">
+                </div>
+                <div class="card-body">
+                    <div id="protein_seq" style="word-wrap:break-word">
+                        <form action="{{ url_for('tools_app.blast') }}" method="POST" class="form-horizontal">
+                            <div class="form-group">
+                                <textarea readonly class="form-control" id="peptide_sequence" name="sequence" rows="5">No sequence information</textarea>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-sm-offset-2 col-sm-10">
+                                    <button type="submit" class="btn btn-primary">BLAST</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nav-cds" role="tabpanel" aria-labelledby="nav-home-tab">
+                <div class="card-body">
+                    <div id="cds_seq" style="word-wrap:break-word">
+                        <form action="{{ url_for('tools_app.blast') }}" method="POST" class="form-horizontal">
+                            <div class="form-group">
+                                <textarea readonly class="form-control" id="cds_sequence" name="sequence" rows="5">No sequence information</textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="col-sm-offset-2 col-sm-10">
+                                    <button type="submit" class="btn btn-primary">BLAST</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>-->
+
+    <div class="card mb-3" style="width: 100%;">
+        <div class="card-body">
+            <h5 class="card-title">Coexpressed genes</h5>
+            <p class="card-text">
+                <form action="{{ url_for('tools_app.get_genelist') }}" method="get">
+                    <input type="button" id="toggle2" class="btn btn-primary" value="Select all" onClick="do_this()" />
+                    <input type="hidden" name="species" value={{ gene_info.species }}>
+
+                    <input type="submit" class="btn btn-success" value="Plot expression">
+                    <br>&nbsp;
+
+                    <table id="coexpressed" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Value</th>
+                                <th>Accession</th>
+                                <th>Description</th>
+                                <th>Ortholog</th>
+                                <th>Select</th>
+
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Value</th>
+                                <th>Accession</th>
+                                <th>Description</th>
+                                <th>Ortholog</th>
+                                <th>Select</th>
+
+                            </tr>
+                        </tfoot>
+                    </table>
+                </form>
+        </div>
+    </div>
+
+    <div class="card mb-3" style="width: 100%;">
+        <div class="card-body">
+            {% include 'data/network_menu.html' %}
+
+            <div id="cy"></div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extrajs %}
+<script src="{{ url_for('static', filename='js/jquery.dataTables.min.js') }}"></script>
+
+<!-- <script src="https://d3js.org/d3.v4.js"></script> -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script src="{{ url_for('static', filename='js/d3.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dc.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crossfilter2/1.4.0-alpha.6/crossfilter.js"></script>
+
+
+{% include 'data/network_scripts.html' %}
+	<script>
+    $.get("{{ url_for('api_app.sequence', tax_id=gene_info.species, accession = gene_info.peptideName, seq_type = 'peptide') }}", function(data) {
+        document.getElementById('peptide_sequence').value = data;
+    });
+    $.get("{{ url_for('api_app.sequence', tax_id=gene_info.species, accession = gene_info.transcriptName, seq_type = 'cds') }}", function(data) {
+        document.getElementById('cds_sequence').value = data;
+	});
+	</script>
+<script type="text/javascript">
+    $.getJSON("{{ url_for('api_app.gene_orthologs', tax_id=gene_info.tax_id, accession=gene_info.name) }}", function(data) {
+        var items2 = [];
+
+        $.each(data['data'], function(key, val) {
+            items2.push('<a href="{{ url_for('data_app.ortholog', ortholog='')}}' + val['name'] + '" class="btn btn-outline-success m-1">' + val['name'] + '</a>');
+        });
+
+        $("<div>", {
+            "class": "md-6",
+            html: items2.join("")
+        }).appendTo("#orthologs");
+    });
+
+
+
+    $.getJSON("{{ url_for('api_app.gene_get_pathway', id=gene_info.species, gid=gene_info.name) }}", function(data) {
+
+        var items = [];
+        items.push('<hr>')
+        items.push('<div class="col-md-2 col-sm-3 text-sm-right"><h5>Pathways and reactions</h5></div>')
+        items.push('<span class="border-right border-primary"></span><div class="col-md-6 text-sm-left">')
+        contains_data = 0
+        $.each(data, function(key, val) {
+            if (key == "RX") {
+                $.each(val, function(key2, val2) {
+                    items.push('<a href=\"#rx\" class="btn btn-outline-warning m-1">' + val2 + '</a>');
+                    contains_data = 1
+                });
+            } else {
+                $.each(val, function(key2, val2) {
+                    contains_data = 1
+                    //      $.each( val2, function( key3, val3 ) {
+                    items.push('<a href=\"#rx\" class="btn btn-outline-success m-1">' + val2 + '</a>');
+                });
+            }
+        });
+        ///  });
+        items.push('</div>')
+        if (contains_data == 1) {
+          $("<div/>", {
+              "class": "row",
+              html: items.join("")
+          }).appendTo("#pathway");
+        }
+    });
+
+    function do_this() {
+
+        var checkboxes = document.getElementsByName('genes');
+        var button = document.getElementById('toggle2');
+
+        if (button.value == 'Select all') {
+            for (var i in checkboxes) {
+                checkboxes[i].checked = 'FALSE';
+            }
+            button.value = 'Deselect all'
+        } else {
+            for (var i in checkboxes) {
+                checkboxes[i].checked = '';
+            }
+            button.value = 'Select all';
+        }
+    }
+</script>
+
+<script>
+    $(document).ready(function() {
+        //document.addEventListener("DOMContentLoaded", function(event) {
+        // your code here
+        $('#nav-domain-tab').LoadingOverlay("show")
+        $('#nav-publications-tab').LoadingOverlay("show")
+        $('#nav-gff-tab').LoadingOverlay("show")
+
+        $('#cy').LoadingOverlay("show", {
+            zIndex: 101
+        })
+
+        $('#domain').DataTable({
+            "ajax": "/api/gene/domain/{{gene_info.species|safe}}/{{gene_info.transcriptName|safe}}",
+            "columns": [{
+                "data": "type"
+            }, {
+                "data": "name",
+                "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                    $(nTd).html("<a href=/domain/" + oData.name + ">" + oData.name + "</a>");
+                }
+            }, {
+                "data": "evalue"
+            }, {
+                "data": "start"
+            }, {
+                "data": "end"
+            }]
+        });
+        $('#nav-domain-tab').LoadingOverlay("hide")
+
+        $('#nav-gff-tab').LoadingOverlay("hide")
+
+        $('#publications').DataTable({
+            "ajax":"/api/{{ gene_info.transcriptName|safe}}/publications/",
+            "columns": [{
+                    "data": "doi"
+                }, {
+                    "data": "year"
+                }, {
+                    "data": "title",
+                    "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                        $(nTd).html("<a href=/publications/" + oData.doi + ">" + oData.title + "</a>");
+                    }
+                }, {
+                    "data": "citing"
+                }
+
+            ]
+        });
+        $('#nav-publications-tab').LoadingOverlay("hide")
+    });
+
+    $('#coexpressed').DataTable({
+        "ajax": "/api/coexpressionList/{{accession|safe}}",
+        "order": [
+            [0, "desc"]
+        ],
+
+        "columns": [{
+            "data": "confidence"
+        }, {
+            "data": "accession",
+            "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                $(nTd).html("<a href=/species/" + oData.species + "/" + oData.accession + ">" + oData.accession + "</a>");
+            }
+        }, {
+            "data": "description"
+        }, {
+            "data": "ortholog",
+            "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                $(nTd).html("<a href=/ortholog/" + oData.ortholog + ">" + oData.ortholog + "</a>");
+            }
+        }, {
+            "data": "ortholog",
+            "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                $(nTd).html("<input type='checkbox' name='genes' value=" + oData.accession + ">");
+            }
+        }, ]
+    });
+
+    $('#ontology').DataTable({
+        "ajax": "/api/gene/go/{{gene_info.species|safe}}/{{gene_info.transcriptName|safe}}",
+        "columns": [{
+                "data": "namespace"
+            }, {
+                "data": "name",
+                "fnCreatedCell": function(nTd, sData, oData, iRow, iCol) {
+                    $(nTd).html("<a href=/ontology/" + oData.name + ">" + oData.name + "</a>");
+                }
+            }, {
+                "data": "function"
+            }, {
+                "data": "evidence"
+            }
+
+        ]
+    });
+//  });
+</script>
+
+<script>
+
+    window.omicsNetworkName = "{{ gene_info.transcriptName|e }}_network";
+    $.getJSON("/api/network/{{ gene_info.species|urlencode }}/{{ gene_info.transcriptName|urlencode }}")
+        .done(function(network) {
+            omicsNetwork({container: '#cy', elements: network, layout: 'cose',
+                          emptyMessage: 'No interactions are known for {{ gene_info.transcriptName|e }}.'});
+        })
+        .fail(function() {
+            $('#cy').LoadingOverlay("hide");
+            $('#cy').css('height', 'auto').html('<div class="alert alert-warning m-3">The network could not be loaded.</div>');
+        });
+    //$.getJSON($SCRIPT_ROOT+"/expression/{{gene_info.species|safe}}/{{accession|safe}}", function (data) {
+
+    var url = "/tools/get_expression_values/{{gene_info.species|safe}}/{{ gene_info.transcriptName}}"
+    var chart = new dc.BarChart("#plotly_expression");
+    var ndx, runDimension, runGroup;
+
+    d3.csv(url).then(function(experiments) {
+        //console.log(experiments)
+
+        var ndx = crossfilter(experiments),
+            fruitDimension = ndx.dimension(function(d) {
+                return d.sampleDescription;
+            }),
+            sumGroup = fruitDimension.group().reduceSum(function(d) {
+                return d.mean;
+            });
+
+        chart
+            .width(1000)
+            .height(700)
+            .margins({
+                left: 80,
+                top: 100,
+                right: 0,
+                bottom: 360
+            })
+            .x(d3.scaleBand())
+            .xUnits(dc.units.ordinal)
+            .brushOn(false)
+            .xAxisLabel('Experiment')
+            .yAxisLabel('Expression (TPM for RNAseq)')
+            .dimension(fruitDimension)
+            .barPadding(0.1)
+            .outerPadding(0.05)
+            .group(sumGroup);
+
+        chart.render();
+
+    }, function(error, rows) {
+        console.log(error);
+    });
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/igv@2.3.5/dist/igv.min.js"></script>
+{% endblock %}

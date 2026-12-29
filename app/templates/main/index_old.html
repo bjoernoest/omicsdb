@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Geneinfo {% endblock %}
+
+
+{% block head_description %} Integration of biological networks and omicsdata across species. {% endblock %}
+
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.2.0/css/all.css" integrity="sha384-hWVjflwFxL6sNzntih27bfxkr27PmbbK/iSvJ+a4+0owXq79v+lsFkW54bOGbiDQ" crossorigin="anonymous">
+
+{% block extrajs %}
+
+
+
+
+    <script>
+    // Instantiate the Bloodhound suggestion engine
+var movies = new Bloodhound({
+    datumTokenizer: function (datum) {
+        return Bloodhound.tokenizers.whitespace(datum.value);
+    },
+    queryTokenizer: Bloodhound.tokenizers.whitespace,
+    remote: {
+        url: '{{ url_for("api_app.search") }}/%QUERY/',
+        filter: function (genes) {
+            console.log(genes);
+            // Map the remote source JSON array to a JavaScript object array
+            return $.map(genes, function (gene) {
+                return {
+                    value: gene.name,
+                    release_date: gene.function
+                };
+            });
+        }
+    },
+    limit: 5
+});
+
+// Initialize the Bloodhound suggestion engine
+movies.initialize();
+
+// Instantiate the Typeahead UI
+$('#scrollable-dropdown-menu .typeahead').typeahead(null, {
+    displayKey: 'value',
+    source: movies.ttAdapter(),
+    templates: {
+        suggestion: function(item) { return "<p style='padding:6px'><b>" + item.value + "</b> - " + item.release_date + "</p>"; },
+        footer: function(query) { return "<b>Searched for '" + query.query + "'</b>" }
+    }
+});
+    </script>
+
+{% endblock %}
+
+{% block content %}
+
+
+
+           {% endblock %}

@@ -1,0 +1,184 @@
+{% extends 'new_base.html' %}
+{% block title %} {{ domain }}{% endblock %}
+{% block head_description %}Information for Domain:{{ domain }}{% endblock %}
+
+{% block sidebar %} {% endblock %}
+{% block content %}
+
+
+<style>
+  #table {
+    position:absolute;
+  }
+</style>
+
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/dc.css') }}">
+<div class="container" id='main-container'>
+
+      <div class="card card-body card-default mb-2">
+          <h5 class="card-title">Information for Domain:{{ domain }} </h5>
+        </div>
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+              <a class="nav-item nav-link active" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><h3>Gene list</h3></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-item nav-link" id="nav-profile-tab" data-toggle="tab" href="#nav-domain" role="tab" aria-controls="nav-publications" aria-selected="false"><h3>Publications</h3></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-item nav-link" id="nav-contact-tab" data-toggle="tab" href="#nav-orthologs" role="tab" aria-controls="nav-orthologs" aria-selected="false"><h3>Co-occuring orthologs</h3></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+              <div class="card-body" style="min-height:1400px">
+                <div id="chart"></div>
+
+                <div class="table mb-3" id="table"></div>
+
+              </div>
+            </div>
+            <div class="tab-pane fade" id="nav-home" role="tabpanel" aria-labelledby="nav-orthologs">
+              <table id="myTable" >
+              <thead>
+                  <tr>
+                      <th>Count</th>
+                      <th>Domain</th>
+                      <th>Year</th>
+                  </tr>
+              </thead>
+              <tbody>
+              {% for neighbor in neighbors %}
+              <tr>
+                <td>
+              {{ neighbor["count"] }} </td> <td>{{ neighbor.orthologs }}</td></tr>
+
+              {% endfor %}
+            </tbody>
+            </table>
+            </div>
+
+
+
+        <div class="tab-pane fade" id="nav-domain" role="tabpanel" aria-labelledby="nav-publication">
+                  <div class="card-body">
+                    <table id="publications" class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Pubmed ID</th>
+                        <th>Title</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                  {% for cited in cited_by %}
+                    <tr>
+                      <td>{{ cited.publications.pubmed_id }}</a></td><td>{{ cited.publications.title }}</a></td><td>{{ cited.publications.year }}</td>
+                    </tr>
+            {% endfor %}
+              </tbody>
+                <tfoot>
+                    <tr>
+                      <th>Pubmed ID</th>
+                      <th>Title</th>
+                      <th>Year</th>
+                    </tr>
+                </tfoot>
+            </table>
+            </div>
+        </div>
+
+
+
+<script src="https://d3js.org/d3.v5.js"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/crossfilter.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/dc.js') }}"></script>
+<script type="text/javascript">
+  window.addEventListener('DOMContentLoaded', function(){
+    $('#main-container').LoadingOverlay("show")
+
+  var chart = dc.pieChart('#chart');
+  var table = dc.dataTable('#table');
+
+  var chart_width = window.innerWidth < 960 ? window.innerWidth - 20 : 920;
+
+  d3.json($'/api/domain/{{ domain }}').then(function(counts) {
+      var ndx            = crossfilter(counts),
+          speciesDim = ndx.dimension(function(d) {return d.species;}),
+          sumGroup       = speciesDim.group().reduceCount(function(d) {return d.species;});
+
+
+      chart
+
+          .width(chart_width)
+          .height(380)
+
+    .slicesCap(19)
+    .innerRadius(100)
+    .dimension(speciesDim)
+    .group(sumGroup)
+    .legend(dc.legend())
+    // workaround for #703: not enough data is accessible through .label() to display percentages
+    .on('pretransition', function(chart) {
+        chart.selectAll('text.pie-slice').text(function(d) {
+            return d.data.key + ' ' + dc.utils.printSingleValue((d.endAngle - d.startAngle) / (2*Math.PI) * 100) + '%';
+        })
+    });
+
+    table
+        .dimension(speciesDim)
+        .group(function(d) {
+            return d.value;
+        })
+
+        .sortBy(function(d) { return +d.species; })
+        .showGroups(false)
+        .columns([{
+                      label: 'Gene',
+                      format: function(d) {
+                        return '<a href="/data/species/'+d.taxId+'/'+d.accession+'">'+ d.accession+'</a>';
+                      }
+                  },
+                  {
+                      label: 'Function',
+                      format: function(d) {
+                          return d.name;
+                      }
+                  },
+                  {
+                      label: 'Species',
+                      format: function(d) {
+                          return d.species;
+                      }
+                  },
+                  'Select',
+                  {
+                      label: '',
+                      format: function(d) {
+                          return '<input type="checkbox" name="test" value="'+d.species+'">';
+                      }
+                  }]);
+
+      chart.render();
+      table.render();
+
+  });
+  $('#main-container').LoadingOverlay("hide")
+});
+</script>
+
+<script>
+
+
+		$(document).ready(function() {
+
+            $('#publications').DataTable();
+
+		});
+</script>
+
+
+{% endblock %}

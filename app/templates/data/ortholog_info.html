@@ -1,0 +1,234 @@
+{% extends 'new_base.html' %}
+{% block title %} {{ ortholog }} Otholog {% endblock %}
+{% block head_description %}Information for Ortholog:{{ Ortholog }}{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/dc.css') }}">
+{% endblock %}
+
+
+
+{% block content %}
+<div class="container" id="main-container" >
+
+      <div class="card card-body card-default mb-2">
+          <h5 class="card-title">Information for Ortholog:{{ ortholog }} </h5>
+        </div>
+
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs flex-column flex-sm-row">
+            <li class="nav-item">
+              <a class="nav-item nav-link active flex-md-fill" id="nav-home-tab" data-toggle="tab" href="#nav-home" role="tab" aria-controls="nav-home" aria-selected="true"><h3>Gene list</h3></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-item nav-link flex-md-fill" id="nav-profile-tab" data-toggle="tab" href="#nav-domain" role="tab" aria-controls="nav-publications" aria-selected="false"><h3>Publications</h3></a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-item nav-link flex-md-fill" id="nav-contact-tab" data-toggle="tab" href="#nav-cooccuring" role="tab" aria-controls="nav-orthologs" aria-selected="false"><h3>Co-occuring orthologs</h3></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
+              <div class="card-body" style="min-height:1400px">
+                <div id="pie_chart"></div>
+
+                <div id="paging">
+                  Showing <span id="begin"></span>-<span id="end"></span> of <span id="size"></span> <span id="totalsize"></span>
+                  <input id="last" class="btn" type="Button" value="Last" onclick="javascript:last()" />
+                  <input id="next" class="btn" type="button" value="Next" onclick="javascript:next()"/>
+                </div>
+                <div class="table mb-3" id="table" style="width:100%"></div>
+
+              </div>
+            </div>
+
+
+            <div class="tab-pane fade" id="nav-cooccuring" role="tabpanel" aria-labelledby="nav-orthologs">
+            <div class="card-body">
+              <table id="myTable" >
+              <thead>
+                  <tr>
+                      <th>Count</th>
+                      <th>Ortholog</th>
+                  </tr>
+              </thead>
+              <tbody>
+              {% for neighbor in neighbors %}
+              <tr>
+                <td>
+              {{ neighbor["count"] }} </td> <td><a href='{{ url_for("data_app.ortholog", ortholog = neighbor.orthologs )}}'>{{ neighbor.orthologs }}</a>
+              </td></tr>
+
+              {% endfor %}
+            </tbody>
+            </table>
+            </div>
+            </div>
+
+
+
+        <div class="tab-pane fade" id="nav-domain" role="tabpanel" aria-labelledby="nav-publication">
+
+        <div class="card-body">
+        <table id="publications" class="table table-striped table-bordered" width="100%">
+                <thead>
+                    <tr>
+                        <th>Pubmed ID</th>
+                        <th>Title</th>
+                        <th>Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                  {% for cited in cited_by %}
+                    <tr>
+                      <td><a href="{{ url_for('main_app.publication', doi=cited.publications.pubmed_id) }}">{{ cited.publications.pubmed_id }}</a></td><td><a href="{{ url_for('main_app.publication', doi=cited.publications.pubmed_id) }}">{{ cited.publications.title }}</a></td><td>{{ cited.publications.year }}</td>
+                    </tr>
+            {% endfor %}
+              </tbody>
+                <tfoot>
+                    <tr>
+                      <th>Pubmed ID</th>
+                      <th>Title</th>
+                      <th>Year</th>
+                    </tr>
+                </tfoot>
+            </table>
+          </div>
+        </div>
+
+<script type="text/javascript" src="{{ url_for('static', filename='js/d3.v5.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/dc.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/crossfilter.js') }}"></script>
+<script type="text/javascript">
+  $('#myTable').DataTable();
+
+  $('#publications').DataTable();
+
+  var chart = dc.pieChart('#pie_chart');
+  var table = dc.dataTable('#table');
+
+  var url = "/api/ortholog/{{ ortholog }}"
+  var ndx;
+  var chart_width = window.innerWidth < 960 ? window.innerWidth - 20 : 920;
+
+  window.addEventListener('DOMContentLoaded', function(){
+    $('#main-container').LoadingOverlay("show")
+
+  d3.json(url).then(function(counts) {
+
+          ndx            = crossfilter(counts),
+          speciesDim = ndx.dimension(function(d) {return d.species;}),
+          sumGroup       = speciesDim.group().reduceCount(function(d) {return d.species;});
+
+      chart
+          .width(chart_width)
+          .height(380)
+
+    .slicesCap(19)
+    .innerRadius(100)
+    .dimension(speciesDim)
+    .group(sumGroup)
+    .legend(dc.legend())
+    // workaround for #703: not enough data is accessible through .label() to display percentages
+    .on('preRender', update_offset)
+    .on('preRedraw', update_offset)
+    .on('pretransition', display);
+    //.on('pretransition', function(chart) {
+    //    chart.selectAll('text.pie-slice').text(function(d) {
+    //        return d.data.key + ' ' + dc.utils.printSingleValue((d.endAngle - d.startAngle) / (2*Math.PI) * 100) + '%';
+    //    })
+    //});
+
+    table
+        .dimension(speciesDim)
+        .size(Infinity)
+        .group(function(d) {
+            return d.value;
+        })
+
+        .sortBy(function(d) { return +d.species; })
+        .showGroups(false)
+        //.on('preRender', update_offset)
+        //.on('preRedraw', update_offset)
+        .on('pretransition', display)
+        .columns([{
+                      label: 'Gene',
+                      format: function(d) {
+
+
+                          return '<a href="/data/species/'+d.taxId+'/'+d.accession+'">'+ d.accession+'</a>';
+                      }
+                  },
+                  {
+                      label: 'Function',
+                      format: function(d) {
+                          return d.name;
+                      }
+                  },
+                  {
+                      label: 'Species',
+                      format: function(d) {
+                        return d.species;
+                      }
+                  },
+                  'Select',
+                  {
+                      label: '',
+                      format: function(d) {
+                          return '<input type="checkbox" name="test" value="'+d.species+'">';
+                      }
+                  }]);
+
+      //chart.render();
+      //table.render();
+      dc.renderAll();
+      });
+      $('#main-container').LoadingOverlay("hide")
+
+      });
+
+      var ofs = 0, pag = 17;
+        function update_offset() {
+            var totFilteredRecs = ndx.groupAll().value();
+            var end = ofs + pag > totFilteredRecs ? totFilteredRecs : ofs + pag;
+            ofs = ofs >= totFilteredRecs ? Math.floor((totFilteredRecs - 1) / pag) * pag : ofs;
+            ofs = ofs < 0 ? 0 : ofs;
+            table.beginSlice(ofs);
+            table.endSlice(ofs+pag);
+        }
+        function display() {
+            var totFilteredRecs = ndx.groupAll().value();
+            var end = ofs + pag > totFilteredRecs ? totFilteredRecs : ofs + pag;
+            d3.select('#begin')
+                .text(end === 0? ofs : ofs + 1);
+            d3.select('#end')
+                .text(end);
+            d3.select('#last')
+                .attr('disabled', ofs-pag<0 ? 'true' : null);
+            d3.select('#next')
+                .attr('disabled', ofs+pag>=totFilteredRecs ? 'true' : null);
+            d3.select('#size').text(totFilteredRecs);
+            if(totFilteredRecs != ndx.size()){
+              d3.select('#totalsize').text("(filtered Total: " + ndx.size() + " )");
+            }else{
+              d3.select('#totalsize').text('');
+            }
+        }
+
+function next() {
+    ofs += pag;
+    update_offset();
+    table.redraw();
+}
+function last() {
+    ofs -= pag;
+    update_offset();
+    table.redraw();
+}
+</script>
+
+
+
+{% endblock %}

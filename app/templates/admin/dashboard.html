@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+
+<div class='container'>
+
+<h1>Controls</h1>
+
+<h3>Cache</h3>
+<p>If caching is enabled, clearing the cache is recommended after uploading data or making changes</p>
+<div class="btn-group">
+    <a class="btn btn-success" href="{{ url_for('admin_app.clear_cache') }}">Clear</a>
+</div>
+
+<h3>Whooshee re-index</h3>
+<p>The whooshee search (used for large text fields) needs a pre-computed index. To rebuild this index click the
+    button below.</p>
+<div class="btn-group">
+    <a class="btn btn-primary" href="">Rebuild index</a>
+</div>
+
+
+
+
+<h3>Blast</h3>
+<p>This will build the Blast DB</p>
+<div class="btn-group">
+    <a class="btn btn-primary" href="">Build Blast DB</a>
+</div>
+
+<h3>Annotations</h3>
+<p>Update annotations</p>
+<div class="btn-group">
+    <a class="btn btn-primary" href="">Build Blast DB</a>
+</div>
+
+
+<h3>Update stats</h3>
+<p>Update stats for all species</p>
+<div class="btn-group">
+    <a class="btn btn-primary" href="">Update stats</a>
+</div>
+
+
+<h3>Kallisto index</h3>
+<p>Create missing kallisto index</p>
+<div class="btn-group">
+    <a class="btn btn-primary" href="">Update stats</a>
+</div>
+
+
+<h3>Create species</h3>
+<p>This will add another species</p>
+<form>
+      <div class="form-group" method="post" class="form-horizontal" action = "{{ url_for('admin_app.add_species') }}">
+        <input type="text" class="form-control" id="tax_id" aria-describedby="emailHelpss" placeholder="Enter taxId">
+        <small id="emailHelp" class="form-text text-muted">NCBI taxId is entered above.</small>
+      </div>
+    <button type="submit" class="btn btn-success">Submit</button>
+    </form>
+</div>
+
+
+<h3>Edit species</h3>
+<p>This will add another species</p>
+
+
+
+Species missing GFF,
+
+<li><a class="nav-link" href="{{ url_for('security.register') }}">Manage species</a></li>
+Species management
+- Get metadata
+- Upload files to species
+Next to each file, depending on type
+- Process files
+  - Create tabix
+  - Create network
+
+
+Create project
+
+Create gene lists
+View gene lists
+
+file_download_link = url_for('flaskfilemanager.userfile', filename='/my_folder/uploaded_file.txt')
+
+
+</div>
+
+{% endblock %}

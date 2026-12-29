@@ -1,0 +1,72 @@
+{% extends 'new_base.html' %}
+
+{% block title %}{{ data['title'] }}{% endblock %}
+{% block head_description %} {{ data['abstract'] }}{% endblock %}
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="card card-default">
+        <div class="card-body">
+
+    <div class="row">
+        <div class="col-sm-9 col-md-offset-1">
+            <h4>{{ data['title'] }}</h4>
+            <p>{%  for author in data['author'] %}<button type="button" class="btn btn-default btn-xs"> {{ author }} </button>{% endfor %}</p>
+            <p class="Year">{{ data['year'] }}</p>
+            <p class="Journal">{{ data['journal'] }}, Pages:{{ data['pages'] }}</p>
+	    <p class="DOI">{{ data['doi'] }}</p>
+            <p class="description">{{ data['abstract'] }}</p>
+        </div>
+    </div>
+
+    </div>
+  </div>
+
+    <div class="card card-default">
+        <div class="card-header">Genes cited by this paper</div>
+    <div class="card-body">
+
+    <table id="myTable" class="table table-striped table-bordered" cellspacing="0" width="100%">
+    <thead>
+        <tr>
+        <th>Gene</th>
+        <th>Function</th>
+        </tr>
+        </thead>
+        <tfoot>
+        <tr>
+        <th>Gene</th>
+        <th>Function</th>
+        </tr>
+        </tfoot>
+
+        {% for gene in genes %}
+        <tr>
+            <th><a href="{{ url_for('data_app.species') }}{{ gene["genes"]["species"] }}/{{ gene["genes"]["name"] }}">{{ gene["genes"]["name"] }}</a></th>
+        <th>{{ gene["genes"]["function"] }}</th>
+        </tr>
+        {% endfor %}
+    </table>
+    </div>
+
+    </div>
+    </div>
+
+</div>
+
+    <script>
+
+//https://cdn.datatables.net/1.10.16/css/dataTables.bootstrap.min.css
+
+		$(document).ready(function() {
+
+            $('#myTable').DataTable();
+
+		});
+    </script>
+
+{% endblock %}

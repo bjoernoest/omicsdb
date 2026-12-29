@@ -1,0 +1,84 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Overview of data{% endblock %}
+{% block head_description %}Curated information free for academics{% endblock %}
+
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+<link href="//cdn.datatables.net/plug-ins/preview/searchPane/dataTables.searchPane.min.css" rel="stylesheet" type="text/css" />
+
+<script src="//cdn.datatables.net/plug-ins/preview/searchPane/dataTables.searchPane.min.js"></script>
+
+
+
+
+<div class="container">
+
+    <div class="card" style="width: 100%;">
+      <div class="card-body">
+        <h5 class="card-title">About OmicsDB</h5>
+        <p class="card-text">
+                    <div class="card-body">
+                    <table id="sra" class="display" style="width:100%">
+                <thead>
+                    <tr>
+                      <th>Type</th>
+                      <th>Domain</th>
+                      <th>Type</th>
+                      <th>Domain</th>
+                      <th>Type</th>
+                      <th>Domain</th>
+                      <th>Domain</th>
+                    </tr>
+                </thead>
+                <tfoot>
+                    <tr>
+                        <th>Type</th>
+                        <th>Domain</th>
+                        <th>Type</th>
+                        <th>Domain</th>
+                        <th>Type</th>
+                        <th>Domain</th>
+                        <th>Domain</th>
+                    </tr>
+                </tfoot>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+
+<script>
+  $(document).ready(function() {
+
+
+  $('#sra').DataTable( {
+      searchPane: true,
+          autoFill: true,
+          buttons: [
+       'copy', 'excel', 'pdf'
+   ],
+   select: true,
+
+      "ajax":  "/api/{{tax_id}}/get_sra",
+      "columns": [
+          { "data": "study_title" },
+          { "data": "sample_description" },
+          { "data": "experiment_title" },
+          { "data": "tissue" },
+          { "data": "dev_stage" },
+          { "data": "replicate" },
+          { "data": "attributes" },
+
+      ]
+  } );
+} );
+</script>
+
+{% endblock %}

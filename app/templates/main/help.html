@@ -1,0 +1,46 @@
+{% extends "new_base.html" %}
+{% block title %}Help{% endblock %}
+{% block head_description %}How to use omicsdb.org{% endblock %}
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Help</h1>
+        <p class="card-text">
+
+            The website is built up to allow easy access to expression data and relationships between genes from a variety of species<br>
+            Search for either an identifier, or a text string related to the function, Interpro domain or eggNog groups, choose a species of interest to limit your search<br>
+            Click on the gene of your interest. <br>
+            This will lead you to the site containing all our information about the gene of interest. Including:<br>
+            <ul>
+            <li>Gene ontology</li>
+            <li>Interpro domain</li>
+            <li>EGGNog homology groups</li>
+            <li>Expression pattern</li>
+            <li>List of co-expressed genes</li>
+            <li>Network of co-expressed genes</li>
+            </ul>
+            <br>
+            A very simple guide how to use the site <a href="{{ url_for('static', filename='documents/OmicsDB_Manual.pdf') }}">HERE</a>
+
+
+            <!--!Example of a gene can be found <a href="http://www.omicsdb.org/data/species/5518/FGSG_08825">here</a>
+            Mutual Rank cite(Atted)
+            MR(AB) = √ (Rank(A→B) x Rank(B→A))
+            <br>
+
+            Prefix	Type
+            BP	Biological Process
+            CC	Cellular Component
+            MF	Molecular Function
+            -->
+        </p>
+      </div>
+    </div>
+
+
+
+{% endblock %}

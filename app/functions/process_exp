@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Created on Sun Sep 15 09:19:57 2019
+
+@author: oesthans
+"""
+
+
+def threshold_mat(mat, threshold, out):
+    gene_list = list(mat.index)
+    i, j = np.where(abs(mat) > threshold)
+
+    pairs = np.array(list(set(map(lambda l: tuple(sorted(l)), zip(i, j)))))
+    # "source","target","value"]
+    if out == "list":
+        tmp = []
+        for i in pairs:
+            i, j = gene_list[i[0]], gene_list[i[1]]
+            tmp.append({"source": i.upper(), "target": j.upper(), "value": mat[i][j]})
+    if out == "dict":
+        tmp = defaultdict(dict)
+        for i in pairs:
+            i, j = gene_list[i[0]], gene_list[i[1]]
+            tmp[(i.upper(), j.upper())] = mat[i][j]
+
+    return tmp
+
+
+def correlation(exp_file, threshold):
+    df = pd.read_csv(exp_file, sep='\t', index_col=0)
+    df = df.T.corr()
+    edgelist = threshold_mat(df, threshold, "list")
+    return edgelist

@@ -1,0 +1,813 @@
+/*========================================
+--- Developed by Seif Ahmed
+--- fb.com/seifahmed85
+--- Design Reserved for OmicsDB
+=========================================*/
+
+
+/*========================================
+            Fonts
+=========================================*/
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+/*========================================
+            Fonts
+=========================================*/
+
+/*========================================
+            Start Main
+=========================================*/
+body {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 500;
+	font-size: 15px;
+    color: #121212;
+    font-style: normal;
+    color: #222
+}
+
+/*========================================
+img {
+    max-width: 100%
+}
+=========================================*/
+
+
+/*========================================
+            End Main
+=========================================*/
+
+
+/*========================================
+            Start Navbar
+=========================================*/
+
+.navbar {
+    background: #fff;
+    padding: 22px 10px;
+}
+.navbar .navbar-brand {
+    width: 150px;
+    height: 40px;
+}
+.navbar-light .navbar-nav .nav-item {
+    margin-left: 25px;
+    margin-top: 5px;
+}
+.navbar-light .navbar-nav .nav-link {
+    color: #414141;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 1px;
+    -webkit-transition: all 0.4s ease-in-out;
+    -o-transition: all 0.4s ease-in-out;
+    transition: all 0.4s ease-in-out;
+}
+.navbar-light .navbar-nav .active>.nav-link {
+    color: #414141;
+}
+.navbar-light .navbar-nav .nav-link:focus,
+.navbar-light .navbar-nav .nav-link:hover {
+    color: #36b8d5;
+}
+.navbar-light .navbar-nav .search {
+    padding: 10px 35px;
+    background: #36b8d5;
+    border: 1px solid #36b8d5;
+    color: #fff;
+    border-radius: 26px;
+    text-transform: uppercase;
+    font-size: 14px;
+    letter-spacing: 1px;
+    -webkit-transition: all 0.4s ease-in-out;
+    -o-transition: all 0.4s ease-in-out;
+    transition: all 0.4s ease-in-out;
+    font-weight: bold;
+}
+.navbar-light .navbar-nav .search:hover {
+    color: #36b8d5;
+    background: transparent;
+}
+.navbar-light .navbar-toggler {
+    border: none;
+    outline: 0
+}
+.navbar-light .navbar-toggler-icon {
+    background: none;
+    margin-top: 25px
+}
+.navbar-light .navbar-toggler-icon i {
+    color: #000
+}
+
+/* Start Navbar Media */
+@media (max-width: 767px) {
+    .navbar {
+        padding: 16px 10px;
+    }
+    .navbar-nav {
+        background-color: transparent;
+    }
+    .navbar-light .navbar-nav .nav-item {
+        margin-left: 10px;
+        padding-top: 5px;
+    }
+    .navbar-light .navbar-nav .nav-link {
+        color: #000;
+    }
+    .navbar-light .navbar-nav .search {
+        padding: 5px 0 0 0;
+        border: none;
+        background: transparent;
+        text-transform: none;
+        font-weight: normal
+    }
+}
+/* End Navbar Media */
+
+/*========================================
+            End Navbar
+=========================================*/
+
+
+/*========================================
+            Start Header
+=========================================*/
+.header {
+    position: relative;
+    min-height: 90vh;
+}
+.header .swiper-container {
+    width: 100%;
+    height: 90vh;
+}
+.header .swiper-slide {
+    background-position: center;
+    background-size: cover;
+}
+.header .swiper-slide:before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(11,5,26,.4);
+}
+.swiper-button-next.swiper-button-white,
+.swiper-button-prev.swiper-button-white {
+    --swiper-navigation-color: rgba(255,255,255,1);
+    -webkit-transition: all 1s ease-in;
+    -o-transition: all 1s ease-in;
+    transition: all 1s ease-in;
+}
+.header .swiper-slide .swipe-details {
+    padding-top: 30vh;
+    position: relative;
+    z-index: 999;
+}
+.header .swiper-slide .swipe-details h2 {
+    color: rgba(255,255,255,.9);
+    font-size: 65px;
+    font-weight: 700;
+    line-height: 60px;
+    margin-bottom: 25px
+}
+.header .swiper-slide .swipe-details h3 {
+    color: rgba(255,255,255,.9);
+    font-size: 18px;
+    line-height: 22px;
+}
+.header .swiper-slide .swipe-details button {
+    padding: 13px 35px;
+    background: #36b8d5;
+    color: #fff;
+    border: 1px solid #36b8d5;
+    border-radius: 5px;
+    margin-top: 20px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out
+}
+.header .swiper-slide .swipe-details button:hover{
+    background: transparent;
+    color: #36b8d5
+}
+/*===== Header Media =====*/
+@media (max-width: 767px) {
+    .header .swiper-slide .swipe-details h2 {
+        font-size: 35px;
+        line-height: 1
+    }
+    .header .swiper-slide .swipe-details h3 {
+        font-size: 15px;
+        line-height: 1.3;
+    }
+    .header .swiper-button-prev,
+    .header .swiper-button-next {
+        display: none
+    }
+}
+/*===== Header Media =====*/
+
+/*========================================
+            End Header
+=========================================*/
+
+
+
+/*========================================
+            Start Main
+=========================================*/
+.main {
+    text-align: center;
+    padding: 90px 0;
+}
+.main .welcome h2 {
+    font-size: 30px;
+    font-weight: 700;
+}
+.main .welcome p {
+    width: 85%;
+    margin: 0 auto;
+    color: #999;
+    font-style: italic;
+}
+.main .welcome button {
+    border: 2px solid #000;
+    background: transparent;
+    padding: 10px 25px;
+    font-weight: 700;
+    margin-top: 30px;
+    margin-bottom: 60px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out
+}
+.main .welcome button:hover {
+    color: #fff;
+    background: #000
+}
+main .briefs {margin-top: 60px}
+.main .briefs .brief {
+    text-align: center;
+    padding: 0 15px;
+}
+.main .briefs .brief i {color: #36b8d5}
+.main .briefs .brief h4 {
+    font-size: 16px;
+    color: #000;
+    font-weight: 700;
+    margin: 20px 0
+}
+.main .briefs .brief p {
+    color: #888;
+    font-size: 12px;
+}
+/* Main Media */
+@media (max-width: 767px) {
+    .main .briefs .brief {
+        margin-bottom: 30px
+    }
+}
+/* Main Media */
+/*========================================
+            End Main
+=========================================*/
+
+/*========================================
+            Start About
+=========================================*/
+.section-dark {
+	    background-color: #f5f5f5
+}
+
+
+.about {
+    padding: 80px 0;
+}
+.about .about-data {
+    padding-top: 40px;
+}
+.about .about-data h2 {
+    font-size: 30px;
+    font-weight: 700;
+}
+.about .about-data p {
+    color: #999;
+    font-size: 20px;
+}
+.about .about-data button {
+    border: 2px solid #000;
+    background: transparent;
+    padding: 10px 25px;
+    font-weight: 700;
+    margin-top: 10px;
+    margin-bottom: 60px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out;
+}
+.about .about-data button:hover {
+    color: #fff;
+    background: #000
+}
+
+/*========================================
+            End About
+=========================================*/
+
+/*========================================
+            Start parallax
+=========================================*/
+
+
+ /* Turn off parallax scrolling for all tablets and phones. Increase/decrease the pixels if needed */
+@media only screen and (max-device-width: 1366px) {
+  .parallax {
+    background-attachment: scroll;
+  }
+}
+.parallax_bar {
+  background-image: url("plants.jpg");
+}
+.parallax {
+  /* The image used */
+
+
+  /* Set a specific height */
+  height: 500px;
+
+  /* Create the parallax scrolling effect */
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.parallax {
+  position: relative;
+  text-align: center;
+}
+
+
+/*========================================
+            End parallax
+=========================================*/
+
+/*========================================
+            Start generic section
+=========================================*/
+
+.section {
+    padding: 80px 0;
+}
+
+.section .section-head h2 {
+    font-size: 30px;
+    font-weight: 700;
+}
+.section .section-head p {
+    color: #999;
+    font-size: 15px;
+    width: 70%;
+    font-style: italic;
+    margin: 30px auto;
+}
+.section .serv .card {
+    border: none;
+    -webkit-box-shadow: 2px 2px 10px #eee, -2px -2px 10px #f5f5f5;
+            box-shadow: 2px 2px 10px #eee, -2px -2px 10px #f5f5f5;
+    border-radius: 10px;
+}
+.section .serv .card .card-body {
+    padding: 1.25rem;
+}
+.services .serv .card .card-image {
+    position: relative
+}
+.services .serv .card .card-image .card-image-hov {
+    display: block;
+    width: 0;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(54, 184, 213, .8);
+    -webkit-transition: all .2s ease-in-out;
+    -o-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+    overflow: hidden;
+}
+.services .serv .card .card-image .card-image-hov a {text-decoration: none;color: #fff}
+.services .serv .card .card-image .card-image-hov i {
+    display: block;
+    text-align: center;
+    padding-top: 30%;
+    color: #fff
+}
+.services .serv .card .card-image:hover .card-image-hov {
+    display: block;
+    width: 100%;
+}
+
+.services .serv .card h5 {
+    font-size: 16px;
+    font-weight: 700;
+}
+.services .serv .card p{
+    font-size: 14px;
+    color: #777
+}
+
+/* Services Media */
+@media (max-width: 767px) {
+    .section .serv {
+        margin-bottom: 25px;
+    }
+}
+
+/*========================================
+            Start Services
+=========================================*/
+
+.services {
+    padding: 80px 0;
+}
+.services .services-head h2 {
+    font-size: 30px;
+    font-weight: 700;
+}
+.services .services-head p {
+    color: #999;
+    font-size: 15px;
+    width: 70%;
+    font-style: italic;
+    margin: 30px auto;
+}
+.services .serv .card {
+    border: none;
+    -webkit-box-shadow: 2px 2px 10px #eee, -2px -2px 10px #f5f5f5;
+            box-shadow: 2px 2px 10px #eee, -2px -2px 10px #f5f5f5;
+    border-radius: 10px;
+}
+.services .serv .card .card-body {
+    padding: 1.25rem;
+}
+.services .serv .card .card-image {
+    position: relative
+}
+.services .serv .card .card-image .card-image-hov {
+    display: block;
+    width: 0;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(54, 184, 213, .8);
+    -webkit-transition: all .2s ease-in-out;
+    -o-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+    overflow: hidden;
+}
+.services .serv .card .card-image .card-image-hov a {text-decoration: none;color: #fff}
+.services .serv .card .card-image .card-image-hov i {
+    display: block;
+    text-align: center;
+    padding-top: 30%;
+    color: #fff
+}
+.services .serv .card .card-image:hover .card-image-hov {
+    display: block;
+    width: 100%;
+}
+
+.services .serv .card h5 {
+    font-size: 16px;
+    font-weight: 700;
+}
+.services .serv .card p{
+    font-size: 14px;
+    color: #777
+}
+
+/* Services Media */
+@media (max-width: 767px) {
+    .services .serv {
+        margin-bottom: 25px;
+    }
+}
+
+/* Services Media */
+
+/*========================================
+            End Services
+=========================================*/
+
+/*========================================
+            Start Testimonials
+=========================================*/
+
+.testimonials {
+    padding: 60px 0;
+    background-image: url('../img/testi.jpg');
+    background-size: cover;
+    position: relative;
+}
+.testimonials:before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-image: -o-linear-gradient(-145deg,rgba(117,67,156,0.9),rgba(54,184,213,0.9));
+    background-image: -o-linear-gradient(235deg,rgba(117,67,156,0.9),rgba(54,184,213,0.9));
+    background-image: linear-gradient(-145deg,rgba(117,67,156,0.9),rgba(54,184,213,0.9));
+
+}
+.testimonials .swiper-container {
+    width: 100%;
+    min-height: 300px;
+    text-align: center;
+    color: #fff
+}
+.testimonials .swiper-slide {
+    background-position: center;
+    background-size: cover;
+}
+.testimonials .swiper-pagination-bullet {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+    background: rgba(255,255,255,1);
+    opacity: .2;
+}
+.testimonials .swiper-pagination-bullet-active {
+    opacity: 1;
+    background: rgba(255,255,255,.8);
+}
+.testimonials .swiper-data img {
+    display: block;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-left: auto;
+    margin-right: auto;
+    border: 2px solid #f5f5f5;
+    margin-bottom: 15px;
+}
+.testimonials .swiper-data h4 {
+    text-transform: uppercase;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.testimonials .swiper-data span {
+    font-size: 14px;
+}
+.testimonials .swiper-data p {
+    font-size: 15px;
+    width: 75%;
+    margin: 25px auto 45px;
+    line-height: 1.8;
+}
+/*========================================
+            End Testimonials
+=========================================*/
+
+/*========================================
+            Start Blogspot
+=========================================*/
+.blogspot {
+    padding: 80px 0;
+    background-color: #f5f5f5
+}
+.blogspot .blogspot-head h2 {
+    font-weight: 700;
+}
+.blogspot .blogspot-head p {
+    font-size: 15px;
+    color: #999;
+    font-style: italic;
+    margin: 30px 0 40px;
+}
+.blogspot .card {border: none;-webkit-transition: all .4s ease-in-out;-o-transition: all .4s ease-in-out;transition: all .4s ease-in-out}
+.blogspot .card:hover {-webkit-box-shadow: 3px 3px 10px #eee, -3px -3px 10px #f5f5f5;box-shadow: 3px 3px 10px #eee, -3px -3px 10px #f5f5f5;}
+.blogspot .card span.card-date {font-size: 14px;color: #777}
+.blogspot .card h5 {
+    font-weight: bold;
+    margin: 10px 0;
+    font-size: 18px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out;
+    cursor: pointer
+}
+.blogspot .card h5:hover{color: #36b8d5}
+.blogspot .card p {
+    font-size: 14px;
+    color: #777;
+    line-height: 1.6
+}
+.blogspot .card a {
+    text-decoration: none;
+}
+/* Blogspot Media */
+
+@media (max-width: 767px) {
+    .blogspot .blog {
+        margin-bottom: 25px
+    }
+}
+
+/* Blogspot Media */
+/*========================================
+            End Blogspot
+=========================================*/
+
+/*========================================
+            Start Search
+=========================================*/
+
+.search {
+    padding: 60px 0;
+    background-image: -webkit-gradient(linear,right top, left top,from(#3695d6),to(#36b8d5));
+    background-image: -o-linear-gradient(right,#3695d6,#36b8d5);
+    background-image: linear-gradient(-90deg,#3695d6,#36b8d5);
+}
+.search .search-title {
+    color: #fff;
+    font-size: 22px
+}
+.search .search-title span {
+    color: #fff;
+    font-weight: 700;
+}
+.search .search-box input {
+    background: transparent;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    width: 100%;
+    height: 45px;
+    outline: 0;
+    color: #fff;
+    font-size: 14px;
+    padding: 5px 10px;
+}
+
+.search .btn {
+    background: transparent;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    width: 100%;
+    height: 45px;
+    outline: 0;
+    color: #fff;
+    font-size: 14px;
+    padding: 5px 10px;
+}
+
+.search .btn hover{
+    background: #FFF;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    width: 100%;
+    height: 45px;
+    outline: 0;
+    color: #fff;
+    font-size: 14px;
+    padding: 5px 10px;
+}
+
+.search .search-box input::-webkit-input-placeholder {
+    color: #fff;
+}
+.search .search-box input::-moz-placeholder {
+    color: #fff;
+}
+.search .search-box input:-ms-input-placeholder {
+    color: #fff;
+}
+.search .search-box input::-ms-input-placeholder {
+    color: #fff;
+}
+.search .search-box input::placeholder {
+    color: #fff;
+}
+/* Search Media */
+
+@media (max-width: 767px) {
+    .search .search-title {
+        margin-bottom: 15px
+    }
+}
+
+/* Search Media */
+/*========================================
+            End Search
+=========================================*/
+
+/*========================================
+            Start Footer
+=========================================*/
+
+.footer {
+    background-color: #181818;
+    padding: 50px 0;
+    color: #fff
+}
+.footer .main-content img {
+    display: inline-block;
+    width: 170px;
+    height: 35px;
+    margin-bottom: 30px;
+}
+.footer .main-content p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7
+}
+.footer .quick-links h4 {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 40px;
+}
+.footer .quick-links ul li a {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out
+}
+.footer .quick-links ul li a:hover{color: #777}
+
+.footer .contact h4 {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 40px;
+}
+.footer .contact ul li {
+    margin-bottom: 20px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    -webkit-transition: all .4s ease-in-out;
+    -o-transition: all .4s ease-in-out;
+    transition: all .4s ease-in-out
+}
+.footer .contact a{
+  color: #fff;
+}
+
+.footer .contact ul li :hover{color: #777}
+
+
+/*Copy Right*/
+.copyright{
+    background-color: #101010;
+    padding: 15px 0;
+    color: #8888;
+    font-size: 14px;
+}
+/*Copy Right*/
+
+/*========================================
+            End Footer
+=========================================*/
+
+/*========================================
+            Framework
+=========================================*/
+
+.line {
+    margin: 15px 0;
+    display: inline-block;
+    width: 70px;
+    height: 1px;
+    background: -o-linear-gradient(left,#4CBA71,#ffffff);
+    background: -webkit-gradient(linear,left top, right top,from(#4CBA71),to(#ffffff));
+    background: linear-gradient(to right,#4CBA71,#ffffff);
+    text-align: center;}
+.h-line {
+    height: 1px;
+    width: 100%;
+    background: rgba(0,0,0,.1);}
+
+/*========================================
+            Framework
+=========================================*/
+
+/* ===  Bjoern added*/
+a.custom-card,
+a.custom-card:hover {
+  color: inherit;
+}

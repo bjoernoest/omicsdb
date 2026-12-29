@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="utf-8">
+
+  <title>{% block title %}Integrated networks{% endblock %} - OmicsDB</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block head_description %}OmicsDB offers an integrated platform for studying biological networks in multiple organisms, as well as expression and genomic data{% endblock %}">
+
+  <meta name="author" content="{% block head_author %}{% endblock %}">
+  <meta name="keywords" content="coexpression, networks, omics">
+    <script type="application/ld+json"> {
+
+    "@context" : "https://www.schema.org",
+    "@type" : "Organization",
+    "legalName" : "OmicsDriven",
+    "founder": "Bjoern Oest Hansen",
+    "brand":"OmicsDB",
+    "url":"www.omicsdb.org",
+    "email":"contact@omicsdriven.com"
+    } </script>
+    <link rel="icon" href="https://getbootstrap.com/favicon.ico">
+
+
+        {% block extrahead %}{% endblock %}
+
+
+
+<link href="{{ url_for('static', filename='css/cytoscape.css') }}" rel="stylesheet" />
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/jquery.dataTables.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-yeti.css') }}">
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/cookieconsent.min.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/toastr.min.css') }}" >
+
+
+<script src="{{ url_for('static', filename='js/jquery-3.3.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/jquery.dataTables.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/toastr.min.js') }}"></script>
+
+<style>
+html {
+  position: relative;
+  min-height: 100%;
+  padding-bottom:350px;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: #fafafa;
+}
+
+hr {
+  padding-top:30px;
+  padding-bottom: 30px;
+}
+main > .container {
+  padding: 60px 0px 60px;
+}
+
+main > .container-fluid {
+  padding: 60px 0px 60px;
+}
+
+.breadcrumb {
+  border: None;
+  background-color: #FFF;
+}
+.footer {
+  background-color: #f5f5f5;
+}
+
+.footer > .container {
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+code {
+  font-size: 80%;
+}
+
+
+.footer {
+  position: absolute;
+  margin-top:60px;
+  padding-top:20px;
+  bottom: 0;
+  width: 100%;
+  /* Set the fixed height of the footer here */
+  height: 350px;
+  line-height: 50px; /* Vertically center the text there */
+  background-color: #f5f5f5;
+}
+@import "https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700";
+
+p {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1em;
+    font-weight: 300;
+    line-height: 1.7em;
+    color: #999;
+}
+
+#cy {
+			width: 100%;
+			height: 600px;
+			position: relative;
+			left: 0;
+			top: 0;
+			z-index: 999;
+}
+
+/* ---------------------------------------------------
+    SIDEBAR STYLE
+----------------------------------------------------- */
+
+.wrapper {
+    display: flex;
+    width: 100%;
+    align-items: stretch;
+}
+
+#sidebar {
+    width: -250px;
+    top: 0;
+    left: 0;
+    height: 100%;
+    z-index: 999;
+    background: #7386D5;
+    color: #fff;
+    transition: all 0.3s;
+    /* position: fixed; */
+
+}
+
+#sidebar.active {
+    margin-left: -220px;
+}
+
+
+
+
+/* ---------------------------------------------------
+    CONTENT STYLE
+----------------------------------------------------- */
+
+#content {
+    width: 100%;
+    min-height: 100vh;
+    transition: all 0.3s;
+}
+
+#content-inner {
+    padding: 60px;
+    transition: all 0.3s;
+    top: 0;
+    right: 0;
+}
+
+/* ---------------------------------------------------
+    MEDIAQUERIES
+----------------------------------------------------- */
+
+  @import url(https://fonts.googleapis.com/css?family=Open+Sans);
+  blockquote{
+    width:600px;
+    margin:50px auto;
+    font-family:Open Sans;
+    color: #555555;
+    padding:1.2em 30px 1.2em 75px;
+    border-left:8px solid #78C0A8 ;
+    line-height:1.6;
+    position: relative;
+    background:#EDEDED;
+  }
+
+  .card {
+      margin: 0 auto; /* Added */
+      float: none; /* Added */
+      margin-bottom: 10px; /* Added */
+}
+
+
+/* footer social icons */
+
+ul.social-network {
+  list-style: none;
+  display: inline;
+  margin-left: 0 !important;
+  padding: 20px 0px 0px 0px ;
+}
+
+ul.social-network li {
+  display: inline;
+  margin: 0 5px;
+}
+
+
+</style>
+
+
+</head>
+
+  <body>
+
+
+    <nav class="navbar navbar-expand-lg navbar-dark  bg-primary fixed-top">
+      <div class="container">
+      <a class="navbar-brand" href="{{ url_for('main_app.index') }}">
+      <img src={{url_for('static', filename='img/logo.png') }} height='30'>
+      OmicsDB</a>
+
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsExample05" aria-controls="navbarsExample05" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarsExample05">
+            <ul class="navbar-nav mr-auto">
+              <li class="nav-item active">
+                <a class="nav-link" href="{{ url_for('main_app.index') }}">Home <span class="sr-only">(current)</span></a>
+              </li>
+              <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('data_app.species') }}">Species</a>
+             </li>
+
+             <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Tools
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <a class="dropdown-item" href="{{ url_for("blast.blast_main") }}">BLAST</a>
+                <a class="dropdown-item" href="{{ url_for("tools_app.advanced_search") }}">Advanced search</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{{ url_for("tools_app.bulk_network")}}">Bulk network</a>
+                <a class="dropdown-item" href="{{ url_for("data_app.bulk_export") }}">Export sequences</a>
+                <a class="dropdown-item" href="{{ url_for("tools_app.bulk_heatmap") }}">Heatmap</a>
+                <a class="dropdown-item" href="{{ url_for("tools_app.bulk_plot") }}">Expression profiles</a>
+                <a class="dropdown-item" href="{{ url_for("tools_app.go_enrichment")}}">GO enrichment</a>
+                {% if current_user.is_authenticated %}
+                {% endif %}
+                <a class="dropdown-item" href="{{ url_for("tools_app.view_expressioninfo") }}">Sample vs. Sample</a>
+              </div>
+            </li>
+
+            </ul>
+
+            <ul class="nav navbar-nav navbar-right">
+          	<li class="nav-item">
+          		<a class="nav-link" href="{{ url_for('main_app.help') }}">Help</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="{{ url_for('main_app.about') }}">About</a>
+                </li>
+          	  <li class="nav-item">
+          		   <a class="nav-link" href="{{ url_for('main_app.contact') }}">Contact</a></li>
+                </li>
+               {% if current_user.is_authenticated %}
+               <li class="nav-item">
+                  <a class="nav-link" id="sidebarCollapse" class="nav-item">Toggle</a>
+                </li>
+
+               <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  Signed in as {{ current_user.email }}
+                </a>
+
+                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <a class="dropdown-item" href="{{ url_for("data_app.favorites") }}">favorites</a>
+                  <a class="dropdown-item" href="{{ url_for("admin_app.dashboard") }}">Dashboard</a>
+                  <div class="dropdown-divider"></div>
+                  <a class="dropdown-item" href="{{ url_for("security.logout") }}">Logout</a>
+                </div>
+              </li>
+
+                    {% else %}
+                      <li><a class="nav-link" href="{{ url_for('security.login') }}">Login</a></li>
+                    {% endif %}
+              </ul>
+
+
+            </div>
+          </div>
+
+        </nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<script>
+  toastr.options.closeDuration = 5000;
+
+  toastr.warning('{{ message }}')
+</script>
+{% endfor %}
+{% endwith %}
+
+
+<div class="wrapper">
+  {% if current_user.is_authenticated %}
+  {% if "Admin" in current_user.roles %}
+
+    <nav id="sidebar">
+      <div style="max-height: none;" tabindex="0">
+          <div class="sidebar-header">
+            <h3>User menu</h3>
+        </div>
+
+      <div class="bg-light border-right" id="sidebar-wrapper">
+        <div class="sidebar-heading">Admin options</div>
+          <div class="list-group list-group-flush">
+          <a href="#" class="list-group-item list-group-item-action bg-light">Dashboard</a>
+          <a href="#" class="list-group-item list-group-item-action bg-light">Status</a>
+        </div>
+      </div>
+      <div class="bg-light border-right" id="sidebar-wrapper">
+        <div class="sidebar-heading">Admin options</div>
+          <div class="list-group list-group-flush">
+
+      {% block sidebar %}
+
+      {% endblock %}
+    </div>
+</div>
+
+    </div>
+  </nav>
+{% endif %}
+{% endif %}
+<div id="content" vocab="http://schema.org/">
+<main>
+{% block content %}{% endblock %}
+</main>
+</div>    <!-- div class="container-fluid" style='padding:0px; margin:0px'>            -->
+ <!--
+    </div>/container -->
+</div>
+
+
+<footer class="footer">
+  <div class="container">
+    <span class="text-muted">
+    <div class="row">
+      <div class="col-sm">
+        <p>Powered by <a href="http://www.omicsdriven.com">OmicsDriven</a><br>
+        <a href="{{ url_for('main_app.terms') }}"> Terms & Conditions</a><br>
+        <a href="{{ url_for('main_app.impressum') }}"> Impressum</a><br>
+        <a href='https://www.freepik.com/free-vector/abstract-technology-concept-design-with-wire-mesh_2669099.htm'>Some images designed by Freepik</a><br>
+        <span>Genome sequences and annotations: <a href="https://www.ensembl.org">Ensembl</a> and <a href="https://www.ensemblgenomes.org">Ensembl Genomes</a> (EMBL-EBI)</span><br>
+        <div>Icons made by <a href="https://www.flaticon.com/authors/darius-dan" title="Darius Dan">Darius Dan</a> from <a href="https://www.flaticon.com/" 			    title="Flaticon">www.flaticon.com</a> is licensed by <a href="http://creativecommons.org/licenses/by/3.0/" 			    title="Creative Commons BY 3.0" target="_blank">CC 3.0 BY</a></div>
+      </div>
+
+    
+
+    <div class="col-sm">
+      <h4>Follow Us</h4>
+          <ul class="social-network social-circle">
+            <li><a href='https://www.linkedin.com/company/omicsdriven/'><i class="fab fa-linkedin-in fa-4x"></i></a></li>
+            <li><a href='https://twitter.com/omicsdb'><i class="fab fa-twitter fa-4x"></i></a></li>
+          </ul>
+
+    </div>
+  </div>
+  </span>
+  </div>
+</footer>
+<div class="modal" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpModalLabel">
+            <div class="modal-dialog" role="document" style="width:1000px;height:800px;">
+            <div class="modal-content">
+
+            </div>
+
+        </div>
+</div>
+<!-- javascrip================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+
+
+<script>
+$(document).ready(function () {
+
+    $('#sidebarCollapse').on('click', function () {
+        $('#sidebar').toggleClass('active');
+    });
+
+});
+</script>
+
+
+<script>
+    (function(d, w, c) {
+        w.ChatraID = 'Ggxe27SuxGbWH6MEb';
+        var s = d.createElement('script');
+        w[c] = w[c] || function() {
+            (w[c].q = w[c].q || []).push(arguments);
+        };
+        s.async = true;
+        s.src = 'https://call.chatra.io/chatra.js';
+        if (d.head) d.head.appendChild(s);
+    })(document, window, 'Chatra');
+</script>
+
+
+<!-- Cookie Consent by https://www.PrivacyPolicies.com -->
+<script type="text/javascript" src="//www.privacypolicies.com/public/cookie-consent/3.0.0/cookie-consent.js"></script>
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palette":"light","language":"en"});
+});
+</script>
+<noscript><a href="https://www.PrivacyPolicies.com/cookie-consent/">Cookie Consent by Privacy Policies Generator</a></noscript>
+<!-- End Cookie Consent -->
+
+    {% block extrajs %}
+    {% endblock %}
+
+<!-- Hotjar Tracking Code for http://www.omicsdb.org -->
+<script>
+        (function(h,o,t,j,a,r){
+            h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
+            h._hjSettings={hjid:1147708,hjsv:6};
+            a=o.getElementsByTagName('head')[0];
+            r=o.createElement('script');r.async=1;
+            r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+            a.appendChild(r);
+        })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+    </script>
+
+<script>
+
+        $('a[data-target="#helpModal"], abbr[data-target="#helpModal"]').click(function(ev) {
+            ev.preventDefault();
+            var target = $(this).attr("href");
+              // load the url and show modal on success
+              $("#helpModal .modal-content").load(target, function() {
+
+                $("#helpModal").modal("show");
+              });
+          });
+
+</script>
+
+
+
+  </body>
+</html>

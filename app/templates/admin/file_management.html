@@ -1,0 +1,56 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Overview of data{% endblock %}
+{% block head_description %}Curated information free for academics{% endblock %}
+
+
+{% block sidebar %} {% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+  <div class="panel">
+ <form action="{{ url_for('admin_app.start_gffread') }}" method="GET" class="form-horizontal">
+     <div class="form-group">
+      <label for="genome">Select genome</label>
+       <select name = "genome" id="genome">
+         {% for file in files %}
+         <option value= {{ file[0]["filename"] }}>  {{ file[0]["filename"] }} </option>
+         {% endfor %}
+       </select>
+     </div>
+     <div class="form-group">
+
+       <label for="gff">Select GFF</label>
+        <select name = "gff" id="gff">
+          {% for file in files %}
+          <option value= {{ file[0]["filename"] }}>  {{ file[0]["filename"] }} </option>
+          {% endfor %}
+        </select>
+        </div>
+        <div class="form-group">
+          <input type="hidden" id="tax_id" name="tax_id" value={{ tax_id }}>
+      <input type="submit" value="Send Request">
+    <div>
+
+</form>
+<div>
+
+<div class="panel">
+
+<form>
+<label for="peptide">Select Proteome</label>
+<select id="peptide">
+  {% for file in files %}
+  <option value= {{ file[0]["filename"] }}>  {{ file[0]["filename"] }} </option>
+  {% endfor %}
+</select>
+
+<input type="submit" value="Run interproscan">
+</form>
+<div>  <div>
+
+
+{% endblock %}

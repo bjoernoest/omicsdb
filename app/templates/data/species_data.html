@@ -1,0 +1,42 @@
+{% extends 'new_base.html' %}
+{% block title %}Manage Species{% endblock %}
+{% block sidebar %} {% endblock %}
+{% block content %}
+
+
+<div class="container">
+
+SRA
+<form action="{{ url_for("data_app.sra", tax_id = tax_id) }}" method="POST" class="form-horizontal">
+
+  <div class="form-group">
+    <label for="exampleFormControlTextarea1">Enter SRA names (Separated by newline)</label>
+    <textarea class="form-control" name="SRA" id="SRA" rows="6"></textarea>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Sign in</button>
+</form>
+</div>
+
+<div class="container">
+
+{% for sra in sra_list %}
+
+
+{% if sra.sra_list["processed"] == False %}
+
+<div class="form-check">
+  <input class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+  <label class="form-check-label" for="defaultCheck1">
+  {{ sra.sra_list.id }}
+  </label>
+</div>
+
+{% endif %}
+{% endfor %}
+<button type="submit" class="btn btn-primary">Get metadata</button>
+</div>
+
+
+
+{% endblock %}
