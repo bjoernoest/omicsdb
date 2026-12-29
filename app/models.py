@@ -198,6 +198,26 @@ class Expression:
         return pd.read_sql(query, con=engine,
                            params={"samples": list(samples), "tax_id": int(tax_id)})
 
+    GROUP_COLUMNS = ("sample", "sampleName", "sampleDescription", "tissue")
+
+    @staticmethod
+    def grouped_values(tax_id, group, values):
+        """Mean expression per (group, accession), aggregated in SQL.
+
+        `group` must be one of GROUP_COLUMNS (it is placed in the query text).
+        """
+        if group not in Expression.GROUP_COLUMNS:
+            raise ValueError("unknown group column: %s" % group)
+        query = text(
+            f"SELECT i.{group} AS {group}, e.accession AS accession, AVG(e.exp) AS exp "
+            "FROM expressioninfo i JOIN expression e "
+            "ON e.sample = i.sample AND e.species = i.species "
+            f"WHERE i.species = :tax_id AND i.{group} IN :values "
+            f"GROUP BY i.{group}, e.accession"
+        ).bindparams(bindparam("values", expanding=True))
+        return pd.read_sql(query, con=engine,
+                           params={"tax_id": int(tax_id), "values": list(values)})
+
     @staticmethod
     def accession(tax_id, accessions):
         query = text("SELECT sample, accession, exp FROM expression "

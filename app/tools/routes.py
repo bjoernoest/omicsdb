@@ -234,6 +234,9 @@ def get_expressioninfo(tax_id, group = None):
         data = {"data": data}
         return json.dumps(data)
     else:
+        if group not in Expression.GROUP_COLUMNS:
+            return Response(json.dumps({"message": "Unknown group '%s'" % group}), status=400,
+                            mimetype="application/json")
         data = Expression.experiments(tax_id)
         data = list(data.groupby(group).groups.keys())
         data = [{"group":p, "query":p.replace(" ", "_")} for p in data]
@@ -252,43 +255,26 @@ def view_expressioninfo(tax_id=None, group = None):
 
 @tools_app.route('/get_expressiondata/<tax_id>/<sample>')
 @tools_app.route('/get_expressiondata/<group>/<tax_id>/<sample>')
-def get_expression(tax_id, sample, group = None):
-    if group==None:
-        samples = tuple([str(p) for p in sample.split(",")])
-        #samples = ("FG3_DN_2_1_fusarium.CEL","FG3_DN_2_2_fusarium.CEL","FG3_DN_4_2_fusarium-1.CEL")
+def get_expression(tax_id, sample, group=None):
+    if group is None:
+        samples = tuple(p for p in sample.split(",") if p)
+        if len(samples) != 3:
+            return Response("Select exactly three samples (got %d)." % len(samples),
+                            status=400, mimetype="text/plain")
         data = Expression.expression_values(samples, tax_id)
-        #data = data.to_json(orient = 'table')
-
-        data = data.pivot(index='accession', columns='sample', values='exp')
-        df = data[(data.sum(axis=1) != 0)]
-
+        data = data.pivot_table(index='accession', columns='sample', values='exp')
+        data = data.reindex(columns=list(samples))
         data["class"] = np.zeros(len(data.index))
         data["accession"] = data.index
-        log.debug("%s", data.head())
         data.columns = ["feature1", "feature2", "feature3", "class", "accession"]
-        data = data.to_csv(index=False)
-        return Response(data, mimetype="text/plain")
-    else:
-        experiments = Expression.experiments(tax_id)
-        samples = sample.replace("_", " ").split(",")
-        #print(samples)
-        sample = experiments[experiments[group].isin(samples)]
+        return Response(data.to_csv(index=False), mimetype="text/plain")
 
-        samples = tuple([str(p) for p in sample["sample"].values])
-
-        #print(samples.loc["sample"])
-        data = Expression.expression_values(samples, tax_id)
-
-        data = pd.merge(sample, data)
-        data = data.groupby([group,"accession"]).mean().reset_index()
-        data.pop("species")
-        data = data.to_csv(index = False)
-        return Response(data, mimetype="text/plain")
-
-        #data.pop("species")
-        #print(data)
-        #return data.to_json()
-        #data = Expression.expression_values(samples, tax_id)
+    if group not in Expression.GROUP_COLUMNS:
+        return Response("Unknown group '%s'. Use one of: %s" % (group, ", ".join(Expression.GROUP_COLUMNS)),
+                        status=400, mimetype="text/plain")
+    values = [p for p in sample.replace("_", " ").split(",") if p]
+    data = Expression.grouped_values(tax_id, group, values)
+    return Response(data.to_csv(index=False), mimetype="text/plain")
 
 
 @tools_app.route('/view_expressiondata/<int:tax_id>')
