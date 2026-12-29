@@ -219,12 +219,40 @@ class Expression:
                            params={"tax_id": int(tax_id), "values": list(values)})
 
     @staticmethod
-    def accession(tax_id, accessions):
+    def _accession_rows(tax_id, accessions):
         query = text("SELECT sample, accession, exp FROM expression "
                      "WHERE species = :tax_id AND accession IN :accessions"
                      ).bindparams(bindparam("accessions", expanding=True))
         return pd.read_sql(query, con=engine,
                            params={"accessions": list(accessions), "tax_id": int(tax_id)})
+
+    @staticmethod
+    def accession(tax_id, accessions):
+        """Expression rows for the given transcript or gene ids.
+
+        Some species (e.g. Arabidopsis) have expression per gene, while the app
+        asks by transcript ("AT2G37510.1"). Ids with no rows are retried
+        without their ".N" isoform suffix and returned under the requested id.
+        """
+        accessions = list(accessions)
+        df = Expression._accession_rows(tax_id, accessions)
+        found = set(df["accession"])
+        fallback = {}
+        for acc in accessions:
+            if acc not in found:
+                gene = re.sub(r"\.\d+$", "", acc)
+                if gene != acc:
+                    fallback.setdefault(gene, []).append(acc)
+        if fallback:
+            extra = Expression._accession_rows(tax_id, list(fallback))
+            if len(extra):
+                parts = []
+                for gene, requested in fallback.items():
+                    rows = extra[extra["accession"] == gene]
+                    for acc in requested:
+                        parts.append(rows.assign(accession=acc))
+                df = pd.concat([df] + parts, ignore_index=True)
+        return df
 
 
 # with app.app_context():
