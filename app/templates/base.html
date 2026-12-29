@@ -257,6 +257,7 @@ ul.social-network li {
           	  <li class="nav-item">
           		   <a class="nav-link" href="{{ url_for('main_app.contact') }}">Contact</a></li>
                 </li>
+{% if config.ENABLE_PLATFORM %}
                {% if current_user.is_authenticated %}
                <li class="nav-item">
                   <a class="nav-link" id="sidebarCollapse" class="nav-item">Toggle</a>
@@ -278,6 +279,7 @@ ul.social-network li {
                     {% else %}
                       <li><a class="nav-link" href="{{ url_for('security.login') }}">Login</a></li>
                     {% endif %}
+{% endif %}
               </ul>
 
 

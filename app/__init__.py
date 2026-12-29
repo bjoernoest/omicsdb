@@ -54,7 +54,12 @@ def create_app(subdomain="settings_test"):
     app = Flask(__name__)
     from .models import db, User, Role, expressioninfo, genelist
     app.config.from_object(config[subdomain])
-    for key in ('SECRET_KEY', 'SECURITY_PASSWORD_SALT'):
+    if not app.config.get('ENABLE_PLATFORM'):
+        # Login is off: the salt is only needed to hash passwords.
+        if not app.config.get('SECURITY_PASSWORD_SALT'):
+            app.config['SECURITY_PASSWORD_SALT'] = app.config.get('SECRET_KEY')
+    required = ('SECRET_KEY', 'SECURITY_PASSWORD_SALT')
+    for key in required:
         if not app.config.get(key):
             raise RuntimeError('%s is not set. Define it in the environment or .env.' % key)
     log.debug("%s", config[subdomain])
@@ -89,7 +94,7 @@ def create_app(subdomain="settings_test"):
     user_datastore = SQLAlchemyUserDatastore(db, User, Role)
     security = Security(app, user_datastore)
 
-    app.config['SECURITY_REGISTERABLE'] = True
+    app.config['SECURITY_REGISTERABLE'] = False
 
 
     if os.environ.get('SENTRY_DSN'):
@@ -132,7 +137,7 @@ def create_app(subdomain="settings_test"):
         'create_species', 'finished_upload', 'upload', 'run_dendrogram',
         'favorites', 'upload_expression',
     }
-    platform_blueprints = {'admin_app', 'userdata_app', 'admin'}
+    platform_blueprints = {'admin_app', 'userdata_app', 'admin', 'security'}
 
     @app.before_request
     def block_platform_features():

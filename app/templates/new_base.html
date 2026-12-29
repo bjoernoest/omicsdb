@@ -402,6 +402,7 @@ height: 800px;
                         </li>
 
 
+{% if config.ENABLE_PLATFORM %}
                         {% if current_user.is_authenticated %}
 
                         <li class="nav-item dropdown">
@@ -422,6 +423,7 @@ height: 800px;
                              <a class="nav-link search" href="{{ url_for('security.login') }}">Login</a>
                         </li>
                              {% endif %}
+{% endif %}
 
                     </ul>
                   </div>
