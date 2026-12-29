@@ -31,39 +31,21 @@
 
         <div class="tab-content" id="nav-tabContent">
             <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
-              <div class="card-body" style="min-height:1400px">
+              <div class="card-body">
                 <div id="pie_chart"></div>
-
-                <div id="paging">
-                  Showing <span id="begin"></span>-<span id="end"></span> of <span id="size"></span> <span id="totalsize"></span>
-                  <input id="last" class="btn" type="Button" value="Last" onclick="javascript:last()" />
-                  <input id="next" class="btn" type="button" value="Next" onclick="javascript:next()"/>
-                </div>
-                <div class="table mb-3" id="table" style="width:100%"></div>
-
+                <p class="text-muted mb-2">Search by gene, function or species. 500 genes per page.</p>
+                <table id="members" class="table table-striped table-bordered" style="width:100%">
+                  <thead><tr><th>Gene</th><th>Function</th><th>Species</th></tr></thead>
+                </table>
               </div>
             </div>
 
 
             <div class="tab-pane fade" id="nav-cooccuring" role="tabpanel" aria-labelledby="nav-orthologs">
             <div class="card-body">
-              <table id="myTable" >
-              <thead>
-                  <tr>
-                      <th>Count</th>
-                      <th>Ortholog</th>
-                  </tr>
-              </thead>
-              <tbody>
-              {% for neighbor in neighbors %}
-              <tr>
-                <td>
-              {{ neighbor["count"] }} </td> <td><a href='{{ url_for("data_app.ortholog", ortholog = neighbor.orthologs )}}'>{{ neighbor.orthologs }}</a>
-              </td></tr>
-
-              {% endfor %}
-            </tbody>
-            </table>
+              <table id="myTable" class="table table-striped table-bordered" style="width:100%">
+              <thead><tr><th>Count</th><th>Ortholog</th></tr></thead>
+              </table>
             </div>
             </div>
 
@@ -102,131 +84,68 @@
 <script type="text/javascript" src="{{ url_for('static', filename='js/dc.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/crossfilter.js') }}"></script>
 <script type="text/javascript">
-  $('#myTable').DataTable();
+  var orthoId = {{ ortholog|tojson }};
+  var apiBase = "/api/ortholog/" + encodeURIComponent(orthoId);
 
   $('#publications').DataTable();
 
-  var chart = dc.pieChart('#pie_chart');
-  var table = dc.dataTable('#table');
+  // Gene list: server-side paging (500 per page) and search.
+  var membersTable = $('#members').DataTable({
+    serverSide: true,
+    processing: true,
+    ajax: apiBase + "/members",
+    pageLength: 500,
+    lengthChange: false,
+    ordering: false,
+    searchDelay: 400,
+    language: {search: "Search:", processing: "Loading..."},
+    columns: [
+      {data: "accession", render: function (v, t, row) {
+        return '<a href="/data/species/' + encodeURIComponent(row.taxId) + '/' + encodeURIComponent(v) + '">' + $('<div>').text(v).html() + '</a>';
+      }},
+      {data: "name", defaultContent: "", render: function (v) { return $('<div>').text(v || "").html(); }},
+      {data: "species", defaultContent: ""}
+    ]
+  });
 
-  var url = "/api/ortholog/{{ ortholog }}"
-  var ndx;
-  var chart_width = window.innerWidth < 960 ? window.innerWidth - 20 : 920;
-
-  window.addEventListener('DOMContentLoaded', function(){
-    $('#main-container').LoadingOverlay("show")
-
-  d3.json(url).then(function(counts) {
-
-          ndx            = crossfilter(counts),
-          speciesDim = ndx.dimension(function(d) {return d.species;}),
-          sumGroup       = speciesDim.group().reduceCount(function(d) {return d.species;});
-
-      chart
-          .width(chart_width)
-          .height(380)
-
-    .slicesCap(19)
-    .innerRadius(100)
-    .dimension(speciesDim)
-    .group(sumGroup)
-    .legend(dc.legend())
-    // workaround for #703: not enough data is accessible through .label() to display percentages
-    .on('preRender', update_offset)
-    .on('preRedraw', update_offset)
-    .on('pretransition', display);
-    //.on('pretransition', function(chart) {
-    //    chart.selectAll('text.pie-slice').text(function(d) {
-    //        return d.data.key + ' ' + dc.utils.printSingleValue((d.endAngle - d.startAngle) / (2*Math.PI) * 100) + '%';
-    //    })
-    //});
-
-    table
-        .dimension(speciesDim)
-        .size(Infinity)
-        .group(function(d) {
-            return d.value;
-        })
-
-        .sortBy(function(d) { return +d.species; })
-        .showGroups(false)
-        //.on('preRender', update_offset)
-        //.on('preRedraw', update_offset)
-        .on('pretransition', display)
-        .columns([{
-                      label: 'Gene',
-                      format: function(d) {
-
-
-                          return '<a href="/data/species/'+d.taxId+'/'+d.accession+'">'+ d.accession+'</a>';
-                      }
-                  },
-                  {
-                      label: 'Function',
-                      format: function(d) {
-                          return d.name;
-                      }
-                  },
-                  {
-                      label: 'Species',
-                      format: function(d) {
-                        return d.species;
-                      }
-                  },
-                  'Select',
-                  {
-                      label: '',
-                      format: function(d) {
-                          return '<input type="checkbox" name="test" value="'+d.species+'">';
-                      }
-                  }]);
-
-      //chart.render();
-      //table.render();
-      dc.renderAll();
+  // Species distribution (aggregated on the server, so it is small).
+  d3.json(apiBase + "/species").then(function (counts) {
+    var chart = dc.pieChart('#pie_chart');
+    var ndx = crossfilter(counts);
+    var speciesDim = ndx.dimension(function (d) { return d.species; });
+    var sumGroup = speciesDim.group().reduceSum(function (d) { return d.count; });
+    var width = window.innerWidth < 960 ? window.innerWidth - 20 : 920;
+    chart.width(width).height(380).slicesCap(19).innerRadius(100)
+      .dimension(speciesDim).group(sumGroup).legend(dc.legend())
+      .on('filtered', function (c) {
+        // clicking a slice searches the table for that species
+        var f = c.filters();
+        membersTable.search(f.length ? f[0] : '').draw();
       });
-      $('#main-container').LoadingOverlay("hide")
+    chart.render();
+  });
 
-      });
-
-      var ofs = 0, pag = 17;
-        function update_offset() {
-            var totFilteredRecs = ndx.groupAll().value();
-            var end = ofs + pag > totFilteredRecs ? totFilteredRecs : ofs + pag;
-            ofs = ofs >= totFilteredRecs ? Math.floor((totFilteredRecs - 1) / pag) * pag : ofs;
-            ofs = ofs < 0 ? 0 : ofs;
-            table.beginSlice(ofs);
-            table.endSlice(ofs+pag);
-        }
-        function display() {
-            var totFilteredRecs = ndx.groupAll().value();
-            var end = ofs + pag > totFilteredRecs ? totFilteredRecs : ofs + pag;
-            d3.select('#begin')
-                .text(end === 0? ofs : ofs + 1);
-            d3.select('#end')
-                .text(end);
-            d3.select('#last')
-                .attr('disabled', ofs-pag<0 ? 'true' : null);
-            d3.select('#next')
-                .attr('disabled', ofs+pag>=totFilteredRecs ? 'true' : null);
-            d3.select('#size').text(totFilteredRecs);
-            if(totFilteredRecs != ndx.size()){
-              d3.select('#totalsize').text("(filtered Total: " + ndx.size() + " )");
-            }else{
-              d3.select('#totalsize').text('');
-            }
-        }
-
-function next() {
-    ofs += pag;
-    update_offset();
-    table.redraw();
-}
-function last() {
-    ofs -= pag;
-    update_offset();
-    table.redraw();
-}
+  // Co-occurring orthologs load when the tab is first opened.
+  var neighborsTable = null;
+  $('a[href="#nav-cooccuring"]').on('shown.bs.tab', function () {
+    if (neighborsTable) { return; }
+    neighborsTable = $('#myTable').DataTable({
+      serverSide: true,
+      processing: true,
+      ajax: apiBase + "/neighbors",
+      pageLength: 500,
+      lengthChange: false,
+      ordering: false,
+      searchDelay: 400,
+      columns: [
+        {data: "count"},
+        {data: "orthologs", render: function (v) {
+          var e = $('<div>').text(v).html();
+          return '<a href="/ortholog/' + encodeURIComponent(v) + '">' + e + '</a>';
+        }}
+      ]
+    });
+  });
 </script>
 
 

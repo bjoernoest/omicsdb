@@ -787,10 +787,10 @@ def test():
 
 @data_app.route('/ortholog/<ortholog>')
 def ortholog(ortholog=None):
-    result = Ortholog(ortholog).findOrthologs()
-    neighbors = Ortholog(ortholog).findOrthologNeighbors()
+    # The gene list and co-occurring orthologs are loaded by the page in pages of
+    # 500 (see /api/ortholog/<id>/members and /neighbors).
     cited_by = Ortholog(ortholog).cited_by()
-    return render_template("data/ortholog_info.html", ortholog=ortholog, cited_by=cited_by, neighbors=neighbors)
+    return render_template("data/ortholog_info.html", ortholog=ortholog, cited_by=cited_by)
 
 
 @data_app.route('/domain/<id>')

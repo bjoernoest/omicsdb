@@ -905,6 +905,67 @@ class Ortholog:
         db.close()
         return data
 
+    MEMBER_PAGE_MAX = 500
+    _taxid_cache = {}
+
+    def _taxids(self):
+        """Tax ids of the species in this deployment's kingdoms (cached per process)."""
+        key = tuple(self.phyClass)
+        if key not in Ortholog._taxid_cache:
+            db = get_db()
+            rows = db.run("MATCH (s:Species)-[]-(k:kingdom) WHERE k.name IN $kingdom "
+                          "RETURN DISTINCT toString(s.tax_id) AS t", kingdom=list(self.phyClass)).data()
+            db.close()
+            Ortholog._taxid_cache[key] = [r["t"] for r in rows]
+        return Ortholog._taxid_cache[key]
+
+    def members(self, start=0, length=500, search=""):
+        """One page of the group's genes, optionally filtered by a search term.
+
+        Returns (total, filtered, rows). The search matches gene name, function
+        and species name, case-insensitively.
+        """
+        start = max(0, int(start))
+        length = max(1, min(int(length), self.MEMBER_PAGE_MAX))
+        q = (search or "").strip().lower()
+        params = {"ortho": self.ortho, "taxids": self._taxids(), "q": q}
+        match = "MATCH (o:Ortholog {name: $ortho})-[:belongs_to]-(g:gene) WHERE g.tax_id IN $taxids"
+        condition = ""
+        if q:
+            condition = (" AND (toLower(g.name) CONTAINS $q OR toLower(coalesce(g.function, '')) CONTAINS $q"
+                         " OR toLower(coalesce(g.species_name, '')) CONTAINS $q)")
+        db = get_db()
+        total = db.run(match + " RETURN count(g) AS c", **params).single()["c"]
+        filtered = db.run(match + condition + " RETURN count(g) AS c", **params).single()["c"] if q else total
+        rows = db.run(match + condition +
+                      " RETURN g.name AS accession, g.tax_id AS taxId, g.species_name AS species,"
+                      " g.function AS name ORDER BY species, accession SKIP $skip LIMIT $limit",
+                      skip=start, limit=length, **params).data()
+        db.close()
+        return total, filtered, rows
+
+    def species_counts(self):
+        db = get_db()
+        rows = db.run("MATCH (o:Ortholog {name: $ortho})-[:belongs_to]-(g:gene) WHERE g.tax_id IN $taxids "
+                      "RETURN g.tax_id AS taxId, g.species_name AS species, count(*) AS count ORDER BY count DESC",
+                      ortho=self.ortho, taxids=self._taxids()).data()
+        db.close()
+        return rows
+
+    def neighbors_page(self, start=0, length=500, search=""):
+        """Co-occurring orthologs, paged. The full aggregate is cached for an hour."""
+        from app.cache import cache
+        key = "ortho_neighbors:" + self.ortho
+        rows = cache.get(key)
+        if rows is None:
+            rows = [{"count": p["count"], "orthologs": p["orthologs"]} for p in self.findOrthologNeighbors()]
+            cache.set(key, rows, timeout=3600)
+        q = (search or "").strip().lower()
+        filtered = [r for r in rows if q in r["orthologs"].lower()] if q else rows
+        start = max(0, int(start))
+        length = max(1, min(int(length), self.MEMBER_PAGE_MAX))
+        return len(rows), len(filtered), filtered[start:start + length]
+
     def findOrthologNeighbors(self):
         db = get_db()
         query = """

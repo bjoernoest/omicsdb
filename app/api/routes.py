@@ -445,6 +445,35 @@ class ortholog(Resource):
 api.add_resource(ortholog, '/ortholog/<string:id>')
 
 
+def _datatables_args():
+    """Server-side DataTables parameters, with the page size capped at 500."""
+    args = request.args
+    return (args.get("draw", 0, type=int), args.get("start", 0, type=int),
+            min(max(args.get("length", 500, type=int), 1), 500), args.get("search[value]", "", type=str))
+
+
+@api.route('/ortholog/<string:id>/members')
+class orthologMembers(Resource):
+    def get(self, id):
+        draw, start, length, search = _datatables_args()
+        total, filtered, rows = Ortholog(id).members(start, length, search)
+        return {"draw": draw, "recordsTotal": total, "recordsFiltered": filtered, "data": rows}
+
+
+@api.route('/ortholog/<string:id>/species')
+class orthologSpecies(Resource):
+    def get(self, id):
+        return Ortholog(id).species_counts()
+
+
+@api.route('/ortholog/<string:id>/neighbors')
+class orthologNeighbors(Resource):
+    def get(self, id):
+        draw, start, length, search = _datatables_args()
+        total, filtered, rows = Ortholog(id).neighbors_page(start, length, search)
+        return {"draw": draw, "recordsTotal": total, "recordsFiltered": filtered, "data": rows}
+
+
 class goEnrichment(Resource):
     def get(self, geneList):
         """GO enrichment (hypergeometric p, BH q) for a comma separated list; ?tax_id= optional."""
