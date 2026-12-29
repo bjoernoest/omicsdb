@@ -70,7 +70,8 @@ SCHEMA = {
         # accession or sample, so composite indexes serve them best.
         "indexes": {
             "ix_expression_species_accession": "species, accession, sample",
-            "ix_expression_species_sample": "species, sample",
+            # also carries accession and exp so sample/group queries need no table lookups
+            "ix_expression_sample_cov": "species, sample, accession, exp",
         },
     },
 }
