@@ -954,7 +954,7 @@ class Ortholog:
 
     def neighbors_page(self, start=0, length=500, search=""):
         """Co-occurring orthologs, paged. The full aggregate is cached for an hour."""
-        from app.cache import cache
+        from app import cache
         key = "ortho_neighbors:" + self.ortho
         rows = cache.get(key)
         if rows is None:
